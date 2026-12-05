@@ -1241,3 +1241,34 @@ a {
     font-size: 20px;
   }
 }
+/* Empty days stay visible but short, so written notes sit above the fold. */
+.board:not(:has(.cell:not(.is-empty))) .cell,
+.cell.is-empty {
+  min-height: 96px;
+}
+.board:has(.cell:not(.is-empty)) .cell.is-empty {
+  min-height: 0;
+}
+.hint {
+  opacity: 0.75;
+}
+@media (max-width: 760px) {
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+  .home .news {
+    display: contents;
+  }
+  .home .masthead {
+    order: -1;
+  }
+  .home .shelf {
+    order: 0;
+  }
+  .home .label,
+  .home .ledger,
+  .home .more {
+    order: 1;
+  }
+}
