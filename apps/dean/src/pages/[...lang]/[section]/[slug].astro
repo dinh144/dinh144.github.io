@@ -5,7 +5,7 @@ import { getPosts, getSeriesFor, neighbours, type Post } from '@blog/core/posts'
 import { paths, postPaths } from '@blog/core/routes';
 import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
-import { c, noteNumbers } from '../../../lib/copy';
+import { c, excerpt, noteNumbers } from '../../../lib/copy';
 
 export const getStaticPaths = () => postPaths();
 
@@ -25,7 +25,7 @@ const lang = post.contentLocale;
 <Layout
   locale={locale}
   title={data.title}
-  description={data.description}
+  description={data.description || excerpt(post.entry.body, 155)}
   image={paths.og(locale, post.slug)}
   type="article"
   published={data.date}
@@ -41,14 +41,14 @@ const lang = post.contentLocale;
           <span class="visually-hidden">{c(locale, 'note.no', { n: noteNo })}</span>
         </p>
       )}
-      <p class="kicker">
-        {data.series && series
-          ? `${series.title} · ${t(locale, 'post.part', { n: data.series.part, total: series.parts.length })}`
-          : t(locale, `type.${data.type}`)}
-      </p>
       <h1>{data.title}</h1>
       {data.description && <p class="dek">{data.description}</p>}
       <p class="meta">
+        <span>
+          {data.series && series
+          ? `${series.title} · ${t(locale, 'post.part', { n: data.series.part, total: series.parts.length })}`
+          : t(locale, `type.${data.type}`)}
+        </span>
         <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
         {data.updated && <span>{t(locale, 'post.updated', { date: formatDate(data.updated, locale) })}</span>}
         <span>{t(locale, 'post.minutes', { n: post.minutes })}</span>

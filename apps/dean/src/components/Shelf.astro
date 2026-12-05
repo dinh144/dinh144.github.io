@@ -65,12 +65,15 @@ const { locale, posts, numbers } = Astro.props;
     const books = [...shelf.querySelectorAll<HTMLElement>('[data-book]')];
     let front = 0;
     const show = (step: number) => {
+      // Keep keyboard focus on the shelf: the focused card is about to become inert.
+      const hadFocus = books.includes(document.activeElement as HTMLElement);
       front = (front + step + books.length) % books.length;
       books.forEach((book, i) => {
         const depth = (i - front + books.length) % books.length;
         book.style.setProperty('--i', String(depth));
         book.inert = depth > 0;
       });
+      if (hadFocus) books[front].focus();
     };
     shelf.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
       b.addEventListener('click', () => show(Number(b.dataset.step))),

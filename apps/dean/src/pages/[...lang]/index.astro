@@ -16,10 +16,7 @@ const numbers = noteNumbers(posts);
 // The shelf holds the latest notes; before there are any, it holds the latest posts.
 const shelf = (notes.length ? notes : posts).slice(0, 5);
 const feed = posts.slice(0, 10);
-const tagline =
-  locale === 'vi'
-    ? 'Sổ ghi hằng ngày về lập trình, máy học và tiếng Anh.'
-    : 'A daily ledger on programming, machine learning and learning English.';
+const tagline = c(locale, 'tagline');
 ---
 
 <Layout locale={locale} title={SITE.name} description={tagline}>

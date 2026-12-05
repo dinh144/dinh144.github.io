@@ -54,7 +54,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={deanFaviconHref()} />
     <PrefsInit />
-    <Seo locale={locale} {...seo} />
+    <Seo locale={locale} {...seo} description={seo.description || `${seo.title} · ${c(locale, 'tagline')}`} />
     <ClientRouter />
   </head>
   <body>

@@ -5,6 +5,7 @@ import type { Post } from '@blog/core/posts';
 const COPY = {
   vi: {
     skip: 'Bỏ qua tới nội dung',
+    tagline: 'Sổ ghi hằng ngày về lập trình, máy học và tiếng Anh.',
     mainNav: 'Chính',
     status: 'Trạng thái trang',
     'status.clock': 'Giờ TP.HCM',
@@ -25,6 +26,7 @@ const COPY = {
   },
   en: {
     skip: 'Skip to content',
+    tagline: 'A daily ledger on programming, machine learning and learning English.',
     mainNav: 'Main',
     status: 'Site status',
     'status.clock': 'Ho Chi Minh City time',
