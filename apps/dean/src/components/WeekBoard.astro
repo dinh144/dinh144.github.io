@@ -1,0 +1,47 @@
+---
+/** One week of daily notes as a seven-column board (D2c). Empty days stay visible: the gaps are the point. */
+import type { Locale } from '@blog/core/i18n';
+import { paths } from '@blog/core/routes';
+import { c, excerpt, stamp, type Week } from '../lib/copy';
+
+interface Props {
+  locale: Locale;
+  week: Week;
+  numbers: Map<string, number>;
+}
+const { locale, week, numbers } = Astro.props;
+const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', timeZone: 'UTC' });
+const last = week.days[6].date;
+const id = `week-${week.start.toISOString().slice(0, 10)}`;
+---
+
+<section class="week" aria-labelledby={id}>
+  <header class="week-head">
+    <h2 id={id}>
+      {c(locale, 'week.title', { from: stamp(week.start, locale), to: `${stamp(last, locale)} ${last.getUTCFullYear()}` })}
+    </h2>
+    <p class="mono">{c(locale, 'week.count', { n: week.written })}</p>
+  </header>
+  <ol class="board">
+    {week.days.map((day) => (
+      <li class={day.posts.length ? 'cell' : 'cell is-empty'}>
+        <p class="cell-day mono">
+          {weekday.format(day.date)} {String(day.date.getUTCDate()).padStart(2, '0')}
+        </p>
+        {day.posts.length ? (
+          day.posts.map((post) => (
+            <a class="cell-note" href={paths.post(post)} lang={post.contentLocale}>
+              <span class="cell-num" aria-hidden="true">
+                {String(numbers.get(post.slug) ?? '').padStart(2, '0')}
+              </span>
+              <span class="cell-title">{post.data.title}</span>
+              <span class="cell-text">{post.data.description || excerpt(post.entry.body)}</span>
+            </a>
+          ))
+        ) : (
+          <p class="mono cell-none">{c(locale, 'week.empty')}</p>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>

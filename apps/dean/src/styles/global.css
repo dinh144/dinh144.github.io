@@ -749,3 +749,117 @@ p {
     white-space: nowrap;
   }
 }
+
+/* Section pages + notes week board (D2c) */
+.page-head {
+  border-bottom: 2px solid var(--ink);
+  padding: 24px 0 16px;
+  margin-bottom: 8px;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.page-head p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  max-width: 40em;
+}
+.week {
+  padding: 24px 0 8px;
+}
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+.week-head h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+.week-head p {
+  margin: 0;
+  color: var(--muted);
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 260px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--card);
+  color: #1e1e1e;
+}
+.cell.is-empty {
+  background: transparent;
+  border: 1px dashed var(--rule);
+  color: var(--muted);
+}
+.cell-day {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.cell-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.cell-note:hover .cell-title {
+  text-decoration: underline;
+}
+.cell-note:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 6px;
+}
+.cell-num {
+  font-size: 56px;
+  line-height: 0.85;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.cell-title {
+  font-weight: 650;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.cell-text {
+  font: 15px/1.45 var(--serif);
+  color: #3d3d3c;
+}
+.cell-none {
+  margin: 0;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .board {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cell {
+    min-height: 0;
+  }
+  .cell.is-empty {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+}

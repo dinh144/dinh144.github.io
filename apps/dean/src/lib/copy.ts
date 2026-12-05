@@ -18,6 +18,10 @@ const COPY = {
     'notes.all': 'Xem tất cả {n} ghi chú',
     'note.no': 'Ghi chú số {n}',
     search: 'Tìm kiếm (Ctrl K)',
+    'week.title': 'Tuần {from} – {to}',
+    'week.count': '{n}/7 ngày có ghi chú',
+    'week.empty': 'trống',
+    'notes.lede': 'Mỗi ngày một ghi chú ngắn, xếp theo tuần. Ô trống là ngày chưa viết.',
   },
   en: {
     skip: 'Skip to content',
@@ -34,6 +38,10 @@ const COPY = {
     'notes.all': 'See all {n} notes',
     'note.no': 'Note number {n}',
     search: 'Search (Ctrl K)',
+    'week.title': 'Week of {from} – {to}',
+    'week.count': '{n} of 7 days written',
+    'week.empty': 'empty',
+    'notes.lede': 'One short note a day, laid out by week. An empty box is a day without one.',
   },
 } as const;
 
@@ -54,4 +62,45 @@ export function stamp(date: Date, locale: Locale): string {
   const day = String(date.getUTCDate()).padStart(2, '0');
   if (locale === 'vi') return `${day}/${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
   return `${day} ${new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(date)}`;
+}
+
+const DAY = 86_400_000;
+
+/** Monday 00:00 UTC of the week that holds `date`. */
+function weekStart(date: Date): number {
+  const day = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  return day - ((new Date(day).getUTCDay() + 6) % 7) * DAY;
+}
+
+export interface Week {
+  start: Date;
+  /** Seven days, Monday first; each holds the notes written that day. */
+  days: { date: Date; posts: Post[] }[];
+  written: number;
+}
+
+/** Notes grouped into Monday-first weeks, newest week first, keeping empty weeks between the first and last note. */
+export function weeksOf(notes: Post[]): Week[] {
+  if (!notes.length) return [];
+  const starts = notes.map((p) => weekStart(p.data.date));
+  const weeks: Week[] = [];
+  for (let s = Math.max(...starts); s >= Math.min(...starts); s -= 7 * DAY) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(s + i * DAY);
+      return { date, posts: notes.filter((p) => weekStart(p.data.date) === s && p.data.date.getUTCDay() === date.getUTCDay()) };
+    });
+    weeks.push({ start: new Date(s), days, written: days.filter((d) => d.posts.length).length });
+  }
+  return weeks;
+}
+
+/** First sentence-ish of a Markdown body for a board card. */
+export function excerpt(body: string | undefined, max = 140): string {
+  const text = (body ?? '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…` : text;
 }

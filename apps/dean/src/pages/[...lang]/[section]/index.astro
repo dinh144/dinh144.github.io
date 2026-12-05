@@ -1,26 +1,35 @@
 ---
 import { t, type Locale } from '@blog/core/i18n';
-import { getPostsBySection, type Section } from '@blog/core/posts';
+import { getPosts, getPostsBySection, type Section } from '@blog/core/posts';
 import { sectionPaths } from '@blog/core/routes';
 import PostCard from '../../../components/PostCard.astro';
+import WeekBoard from '../../../components/WeekBoard.astro';
 import Layout from '../../../layouts/Layout.astro';
+import { c, noteNumbers, weeksOf } from '../../../lib/copy';
 
 export const getStaticPaths = () => sectionPaths();
 
 const { locale, section } = Astro.props as { locale: Locale; section: Section };
 const posts = await getPostsBySection(locale, section);
 const title = t(locale, section === 'posts' ? 'nav.posts' : section === 'notes' ? 'nav.notes' : 'nav.links');
+const isNotes = section === 'notes';
+const numbers = isNotes ? noteNumbers(await getPosts(locale)) : new Map<string, number>();
 ---
 
 <Layout locale={locale} title={title}>
-  <h1 style="margin: 48px 0 8px">{title}</h1>
-  {posts.length ? (
+  <header class="page-head">
+    <h1>{title}</h1>
+    {isNotes && <p>{c(locale, 'notes.lede')}</p>}
+  </header>
+  {!posts.length ? (
+    <p>{t(locale, 'list.empty')}</p>
+  ) : isNotes ? (
+    weeksOf(posts).map((week) => <WeekBoard locale={locale} week={week} numbers={numbers} />)
+  ) : (
     <ol class="stream">
       {posts.map((post) => (
         <PostCard post={post} />
       ))}
     </ol>
-  ) : (
-    <p>{t(locale, 'list.empty')}</p>
   )}
 </Layout>
