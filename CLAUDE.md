@@ -32,7 +32,7 @@ moves to the site root and the rest get deleted.
   stop on `prefs:change`. Reading mode and `prefers-reduced-motion` give a fully static page. Content renders
   before any effect loads. Sound only via `@blog/core/client/sound`, off by default.
 - Accessibility floor: real links/buttons, visible focus, 44 px targets, 4.5:1 text contrast in light and dark.
-- Every page works in both languages; untranslated posts fall back to Vietnamese with a notice.
+- Every page works in both languages; untranslated posts fall back to Vietnamese (English-only notes to English) with a notice.
 - Verify with screenshots before calling UI work done.
 - Code, comments and commit messages in English; site copy in Vietnamese and English.
 - Lab analytics stay off (`PUBLIC_ANALYTICS` unset). Giscus ids live in `packages/core/src/site.ts`.
