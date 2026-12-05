@@ -498,7 +498,7 @@ p {
   background-image: radial-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px);
   background-size: 3px 3px;
 }
-.book[inert] > * {
+.book[aria-hidden='true'] > * {
   visibility: hidden;
 }
 [data-motion='full'] .book {
@@ -1086,4 +1086,112 @@ a {
   .hint {
     display: none;
   }
+}
+
+/* ---------- round 4 ---------- */
+.book[aria-hidden='true'] {
+  cursor: pointer;
+}
+.book:not([aria-hidden]) .book-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--orange);
+}
+.hint {
+  font-size: 12px;
+  color: var(--ink);
+}
+.ledger .is-today {
+  border-color: var(--orange);
+}
+.cell.is-today {
+  outline: 2px dashed var(--orange);
+  outline-offset: 3px;
+}
+.cell.is-future .cell-none {
+  visibility: hidden;
+}
+.cell.is-future {
+  opacity: 0.5;
+}
+/* Article and note heads span the page like the list pages; the text inside keeps its measure. */
+.article-head {
+  max-width: none;
+}
+.article-head h1 {
+  max-width: 18em;
+}
+.article-head .dek {
+  max-width: 40em;
+}
+.rail {
+  flex: 1 1 260px;
+  max-width: 340px;
+  position: sticky;
+  top: 20px;
+}
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.strip li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.strip li > .mono {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.strip a {
+  display: block;
+  min-height: 44px;
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.strip a b {
+  font-weight: 800;
+  margin-right: 4px;
+}
+.strip .is-here a {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+}
+/* Reading mode: only the text. */
+[data-reading='on'] .status,
+[data-reading='on'] .site-header .nav,
+[data-reading='on'] .toc,
+[data-reading='on'] .rail,
+[data-reading='on'] .progress {
+  display: none;
+}
+[data-reading='on'] .article-head,
+[data-reading='on'] .article-grid {
+  max-width: 34em;
+  margin-inline: auto;
+}
+[data-reading='on'] .article-head.is-note {
+  grid-template-columns: 1fr;
+}
+.gap {
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--rule);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
 }

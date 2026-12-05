@@ -19,6 +19,8 @@ const COPY = {
     recent: 'Mới nhất',
     'status.since': 'Số ngày từ ghi chú gần nhất',
     'shelf.keys': '← → lật ghi chú',
+    'week.this': 'Cùng tuần',
+    'week.gap': '{from} – {to}: {n} tuần không có ghi chú',
     'today.empty': 'chưa có ghi chú, viết 10 phút nhé',
     'notes.all': 'Xem tất cả {n} ghi chú',
     'note.no': 'Ghi chú số {n}',
@@ -44,6 +46,8 @@ const COPY = {
     recent: 'Latest',
     'status.since': 'Days since the latest note',
     'shelf.keys': '← → flip notes',
+    'week.this': 'Same week',
+    'week.gap': '{from} – {to}: {n} weeks without a note',
     'today.empty': 'no note yet, ten minutes is enough',
     'notes.all': 'See all {n} notes',
     'note.no': 'Note number {n}',
@@ -90,11 +94,13 @@ export interface Week {
 }
 
 /** Notes grouped into Monday-first weeks, newest week first, keeping empty weeks between the first and last note. */
-export function weeksOf(notes: Post[]): Week[] {
+export function weeksOf(notes: Post[], until?: Date): Week[] {
   if (!notes.length) return [];
   const starts = notes.map((p) => weekStart(p.data.date));
+  // Start at the week of `until` (the build date on the notes page), so missed weeks stay visible.
+  const newest = Math.max(...starts, until ? weekStart(until) : -Infinity);
   const weeks: Week[] = [];
-  for (let s = Math.max(...starts); s >= Math.min(...starts); s -= 7 * DAY) {
+  for (let s = newest; s >= Math.min(...starts); s -= 7 * DAY) {
     const days = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(s + i * DAY);
       return { date, posts: notes.filter((p) => weekStart(p.data.date) === s && p.data.date.getUTCDay() === date.getUTCDay()) };

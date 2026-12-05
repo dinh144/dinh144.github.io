@@ -5,7 +5,7 @@ import { sectionPaths } from '@blog/core/routes';
 import PostCard from '../../../components/PostCard.astro';
 import WeekBoard from '../../../components/WeekBoard.astro';
 import Layout from '../../../layouts/Layout.astro';
-import { c, noteNumbers, weeksOf } from '../../../lib/copy';
+import { c, noteNumbers, stamp, weeksOf, type Week } from '../../../lib/copy';
 
 export const getStaticPaths = () => sectionPaths();
 
@@ -14,6 +14,18 @@ const posts = await getPostsBySection(locale, section);
 const title = t(locale, section === 'posts' ? 'nav.posts' : section === 'notes' ? 'nav.notes' : 'nav.links');
 const isNotes = section === 'notes';
 const numbers = isNotes ? noteNumbers(await getPosts(locale)) : new Map<string, number>();
+// The current week always shows as a board; older runs of empty weeks fold into one line.
+type Block = { week: Week } | { gap: Week[] };
+const blocks: Block[] = [];
+if (isNotes) {
+  for (const [i, week] of weeksOf(posts, new Date()).entries()) {
+    const last = blocks.at(-1);
+    if (i > 0 && week.written === 0) {
+      if (last && 'gap' in last) last.gap.push(week);
+      else blocks.push({ gap: [week] });
+    } else blocks.push({ week });
+  }
+}
 ---
 
 <Layout locale={locale} title={title}>
@@ -24,7 +36,19 @@ const numbers = isNotes ? noteNumbers(await getPosts(locale)) : new Map<string, 
   {!posts.length ? (
     <p>{t(locale, 'list.empty')}</p>
   ) : isNotes ? (
-    weeksOf(posts).map((week) => <WeekBoard locale={locale} week={week} numbers={numbers} />)
+    blocks.map((block) =>
+      'week' in block ? (
+        <WeekBoard locale={locale} week={block.week} numbers={numbers} />
+      ) : (
+        <p class="gap mono">
+          {c(locale, 'week.gap', {
+            from: stamp(block.gap.at(-1)!.start, locale),
+            to: stamp(new Date(+block.gap[0].start + 6 * 86_400_000), locale),
+            n: block.gap.length,
+          })}
+        </p>
+      ),
+    )
   ) : (
     <ol class="stream">
       {posts.map((post) => (

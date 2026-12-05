@@ -24,7 +24,7 @@ const id = `week-${week.start.toISOString().slice(0, 10)}`;
   </header>
   <ol class="board">
     {week.days.map((day) => (
-      <li class={day.posts.length ? 'cell' : 'cell is-empty'}>
+      <li class={day.posts.length ? 'cell' : 'cell is-empty'} data-date={day.date.toISOString().slice(0, 10)}>
         <p class="cell-day mono">
           {weekday.format(day.date)} {String(day.date.getUTCDate()).padStart(2, '0')}
         </p>
@@ -45,3 +45,15 @@ const id = `week-${week.start.toISOString().slice(0, 10)}`;
     ))}
   </ol>
 </section>
+
+<script>
+  // Mark today (Ho Chi Minh City date) and the days after it; the page itself is static.
+  document.addEventListener('astro:page-load', () => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    document.querySelectorAll<HTMLElement>('.cell[data-date]').forEach((cell) => {
+      const date = cell.dataset.date ?? '';
+      cell.classList.toggle('is-today', date === today);
+      cell.classList.toggle('is-future', date > today);
+    });
+  });
+</script>

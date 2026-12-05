@@ -5,7 +5,7 @@ import { getPosts, getSeriesFor, neighbours, type Post } from '@blog/core/posts'
 import { paths, postPaths } from '@blog/core/routes';
 import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
-import { c, excerpt, noteNumbers } from '../../../lib/copy';
+import { c, excerpt, noteNumbers, stamp, weeksOf } from '../../../lib/copy';
 
 export const getStaticPaths = () => postPaths();
 
@@ -15,7 +15,12 @@ const { Content, headings } = await render(post.entry);
 const series = await getSeriesFor(post);
 const all = await getPosts(locale);
 const { prev, next } = neighbours(all, post);
-const noteNo = noteNumbers(all).get(post.slug);
+const numbers = noteNumbers(all);
+const noteNo = numbers.get(post.slug);
+const week = noteNo
+  ? weeksOf(all.filter((p) => p.data.type === 'note')).find((w) => w.days.some((d) => d.posts.some((p) => p.slug === post.slug)))
+  : undefined;
+const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', timeZone: 'UTC' });
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const other = otherLocale(locale);
 const hasOther = post.available.includes(other);
@@ -117,6 +122,31 @@ const lang = post.contentLocale;
         </nav>
         {data.comments && <Giscus slug={post.slug} locale={locale} />}
       </div>
+      {week && (
+        <aside class="rail" aria-labelledby="rail-h">
+          <h2 id="rail-h" class="label">
+            {c(locale, 'week.this')} · {c(locale, 'week.count', { n: week.written })}
+          </h2>
+          <ol class="strip">
+            {week.days.map((day) => {
+              const here = day.posts.some((p) => p.slug === post.slug);
+              const first = day.posts[0];
+              return (
+                <li class={here ? 'is-here' : first ? 'is-written' : 'is-empty'}>
+                  <span class="mono">{weekday.format(day.date)}</span>
+                  {first ? (
+                    <a href={paths.post(first)} aria-current={here ? 'page' : undefined} lang={first.contentLocale}>
+                      <b>{String(numbers.get(first.slug) ?? '').padStart(2, '0')}</b> {first.data.title}
+                    </a>
+                  ) : (
+                    <span class="mono">{stamp(day.date, locale)} · {c(locale, 'week.empty')}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+      )}
       {toc.length > 1 && (
         <aside class="toc" aria-label={t(locale, 'post.toc')}>
           <p class="kicker">{t(locale, 'post.toc')}</p>

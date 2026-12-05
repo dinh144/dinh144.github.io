@@ -1,7 +1,7 @@
 ---
 /**
  * Shelf of the latest notes as 3D booklets (the D2 home hero). Every card is a real link; only the front one is
- * reachable (the rest are inert). Arrow buttons and ← → cycle the stack. Transitions run only with full motion.
+ * reachable by keyboard; a click on a card behind brings it forward. Arrow buttons and ← → cycle the stack. Transitions run only with full motion.
  */
 import { t, type Locale } from '@blog/core/i18n';
 import type { Post } from '@blog/core/posts';
@@ -29,7 +29,8 @@ const { locale, posts, numbers } = Astro.props;
           href={paths.post(post)}
           style={`--i:${i}`}
           data-book
-          inert={i > 0 ? true : undefined}
+          aria-hidden={i > 0 ? 'true' : undefined}
+          tabindex={i > 0 ? -1 : undefined}
           aria-keyshortcuts="ArrowLeft ArrowRight"
           lang={post.contentLocale}
         >
@@ -72,18 +73,32 @@ const { locale, posts, numbers } = Astro.props;
     const books = [...shelf.querySelectorAll<HTMLElement>('[data-book]')];
     let front = 0;
     const show = (step: number) => {
-      // Keep keyboard focus on the shelf: the focused card is about to become inert.
+      // Keep keyboard focus on the shelf: the focused card is about to move to the back.
       const hadFocus = books.includes(document.activeElement as HTMLElement);
       front = (front + step + books.length) % books.length;
       books.forEach((book, i) => {
         const depth = (i - front + books.length) % books.length;
         book.style.setProperty('--i', String(depth));
-        book.inert = depth > 0;
+        if (depth > 0) {
+          book.setAttribute('aria-hidden', 'true');
+          book.tabIndex = -1;
+        } else {
+          book.removeAttribute('aria-hidden');
+          book.removeAttribute('tabindex');
+        }
       });
       if (hadFocus) books[front].focus();
       const count = shelf.querySelector('[data-count]');
       if (count) count.textContent = `${String(front + 1).padStart(2, '0')} / ${String(books.length).padStart(2, '0')}`;
     };
+    // A click on a card behind the front one brings it forward instead of opening it.
+    books.forEach((book, i) =>
+      book.addEventListener('click', (e) => {
+        if (i === front) return;
+        e.preventDefault();
+        show(i - front);
+      }),
+    );
     shelf.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
       b.addEventListener('click', () => show(Number(b.dataset.step))),
     );
