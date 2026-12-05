@@ -20,11 +20,11 @@ const tagline = c(locale, 'tagline');
 ---
 
 <Layout locale={locale} title={SITE.name} description={tagline}>
-  <h1 class="visually-hidden">{SITE.name}: {tagline}</h1>
   {posts.length ? (
     <div class="home">
       <Shelf locale={locale} posts={shelf} numbers={numbers} />
       <section class="news" aria-labelledby="news-h">
+        <h1 class="masthead">{tagline}</h1>
         <h2 id="news-h" class="label">{c(locale, 'news')}</h2>
         <ol
           class="ledger"
@@ -52,7 +52,10 @@ const tagline = c(locale, 'tagline');
       </section>
     </div>
   ) : (
-    <p>{t(locale, 'list.empty')}</p>
+    <>
+      <h1 class="masthead">{tagline}</h1>
+      <p>{t(locale, 'list.empty')}</p>
+    </>
   )}
 </Layout>
 
