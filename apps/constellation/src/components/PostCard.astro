@@ -41,8 +41,8 @@ const typeLabel = t(post.locale, `type.${data.type}`);
       {host && <span>{host}</span>}
       {data.tags.length > 0 && <span class="entry-tags">{data.tags.map((tag) => `#${tag}`).join(' ')}</span>}
       {post.fallback && (
-        <span class="entry-lang" lang="vi" title={t(post.locale, 'post.fallback')}>
-          VI
+        <span class="entry-lang" lang={post.contentLocale} title={t(post.locale, 'post.fallback')}>
+          {post.contentLocale.toUpperCase()}
         </span>
       )}
   </p>

@@ -51,7 +51,7 @@ const thumb = asciiFrame({ cols: 30, rows: 12, shape: shapeFor(seed), seed, scal
       <span class="tag">{tag}</span>
     ))}
     {data.type === 'article' && <span>{t(post.locale, 'post.minutes', { n: post.minutes })}</span>}
-    {post.fallback && <span lang="vi">[vi]</span>}
+    {post.fallback && <span lang={post.contentLocale}>[{post.contentLocale}]</span>}
   </p>
   <pre class="row-thumb" aria-hidden="true" data-pagefind-ignore set:text={thumb} />
 </li>

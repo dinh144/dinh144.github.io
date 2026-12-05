@@ -46,8 +46,8 @@ const label =
     {host && <span>{host}</span>}
     {data.tags.length > 0 && <span class="row-tags">{data.tags.map((tag) => `#${tag}`).join(' ')}</span>}
     {post.fallback && (
-      <span lang="vi" class="row-flag">
-        VI
+      <span lang={post.contentLocale} class="row-flag">
+        {post.contentLocale.toUpperCase()}
       </span>
     )}
   </p>

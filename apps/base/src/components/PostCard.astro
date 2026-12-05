@@ -30,6 +30,6 @@ const kicker =
     <time datetime={data.date.toISOString()}>{formatDate(data.date, post.locale, 'numeric')}</time>
     {data.type === 'article' && <span>{t(post.locale, 'post.minutes', { n: post.minutes })}</span>}
     {data.tags.length > 0 && <span>{data.tags.map((tag) => `#${tag}`).join(' ')}</span>}
-    {post.fallback && <span lang="vi">VI</span>}
+    {post.fallback && <span lang={post.contentLocale}>{post.contentLocale.toUpperCase()}</span>}
   </p>
 </li>

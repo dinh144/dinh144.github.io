@@ -60,12 +60,14 @@ export async function getPosts(locale: Locale): Promise<Post[]> {
   const posts: Post[] = [];
   for (const [slug, slot] of bySlug) {
     const own = slot[locale];
-    const entry = own ?? slot[DEFAULT_LOCALE];
+    // Fall back to the default locale, else to any locale (English-only notes still show on Vietnamese pages).
+    const contentLocale = own ? locale : slot[DEFAULT_LOCALE] ? DEFAULT_LOCALE : (Object.keys(slot)[0] as Locale);
+    const entry = slot[contentLocale];
     if (!entry) continue;
     posts.push({
       slug,
       locale,
-      contentLocale: own ? locale : DEFAULT_LOCALE,
+      contentLocale,
       fallback: !own,
       available: Object.keys(slot) as Locale[],
       section: sectionOf(entry.data.type),

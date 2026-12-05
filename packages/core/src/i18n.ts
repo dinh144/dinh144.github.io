@@ -44,7 +44,7 @@ const UI = {
     'post.comments': 'Bình luận',
     'post.commentsPending': 'Bình luận (Giscus) sẽ bật sau khi cài ứng dụng giscus cho repo.',
     'post.readIn': 'Đọc bằng tiếng Anh',
-    'post.fallback': 'Bài này chưa có bản tiếng Anh, bạn đang đọc bản gốc tiếng Việt.',
+    'post.fallback': 'Bài này chỉ có bản tiếng Anh.',
     'post.aiDraft': 'Bản dịch do AI tạo, tác giả chưa duyệt lại.',
     'post.visitLink': 'Mở liên kết',
     'post.updated': 'Cập nhật {date}',
