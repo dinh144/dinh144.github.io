@@ -11,16 +11,20 @@ const list = await getSeriesList(locale);
 ---
 
 <Layout locale={locale} title={t(locale, 'nav.series')}>
-  <h1 style="margin: 48px 0 8px">{t(locale, 'nav.series')}</h1>
+  <h1>{t(locale, 'nav.series')}</h1>
   {list.length ? (
     <ol class="stream">
       {list.map((series) => (
         <li class="card">
-          <p class="kicker">{t(locale, 'series.parts', { n: series.parts.length })}</p>
-          <h2>
-            <a href={paths.series(locale, series.id)}>{series.title}</a>
-          </h2>
-          {series.description && <p>{series.description}</p>}
+          <p class="card-side">
+            <span class="pill-tag">{t(locale, 'series.parts', { n: series.parts.length })}</span>
+          </p>
+          <div class="card-main">
+            <h2>
+              <a href={paths.series(locale, series.id)}>{series.title}</a>
+            </h2>
+            {series.description && <p>{series.description}</p>}
+          </div>
         </li>
       ))}
     </ol>

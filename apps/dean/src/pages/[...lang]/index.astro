@@ -26,7 +26,12 @@ const tagline = c(locale, 'tagline');
       <Shelf locale={locale} posts={shelf} numbers={numbers} />
       <section class="news" aria-labelledby="news-h">
         <h2 id="news-h" class="label">{c(locale, 'news')}</h2>
-        <ol class="ledger">
+        <ol
+          class="ledger"
+          data-latest-note={notes[0]?.data.date.toISOString().slice(0, 10)}
+          data-today-label={c(locale, 'today')}
+          data-today-empty={c(locale, 'today.empty')}
+        >
           {feed.map((post) => (
             <li>
               <time class="mono" datetime={post.data.date.toISOString()}>
@@ -50,3 +55,23 @@ const tagline = c(locale, 'tagline');
     <p>{t(locale, 'list.empty')}</p>
   )}
 </Layout>
+
+<script>
+  // A dashed "today" row when today's note (Ho Chi Minh City date) is not written yet. Static HTML stays complete without it.
+  function today() {
+    const ledger = document.querySelector<HTMLElement>('.ledger[data-today-label]');
+    if (!ledger || ledger.querySelector('.is-today')) return;
+    const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    if (ledger.dataset.latestNote === now) return;
+    const row = document.createElement('li');
+    row.className = 'is-today';
+    const label = document.createElement('span');
+    label.className = 'mono';
+    label.textContent = ledger.dataset.todayLabel ?? '';
+    const text = document.createElement('span');
+    text.textContent = ledger.dataset.todayEmpty ?? '';
+    row.append(label, text);
+    ledger.prepend(row);
+  }
+  document.addEventListener('astro:page-load', today);
+</script>

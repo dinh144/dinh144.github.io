@@ -18,6 +18,9 @@ const { locale, posts, numbers } = Astro.props;
 
 <section class="shelf" aria-label={c(locale, 'shelf')} data-shelf>
   <div class="shelf-stack">
+    {Array.from({ length: Math.max(0, 3 - posts.length) }, (_, k) => (
+      <span class="book sheet" style={`--i:${posts.length + k}`} aria-hidden="true" />
+    ))}
     {posts.map((post, i) => {
       const n = numbers.get(post.slug);
       return (
@@ -27,6 +30,7 @@ const { locale, posts, numbers } = Astro.props;
           style={`--i:${i}`}
           data-book
           inert={i > 0 ? true : undefined}
+          aria-keyshortcuts="ArrowLeft ArrowRight"
           lang={post.contentLocale}
         >
           <span class="book-kicker">
@@ -52,7 +56,9 @@ const { locale, posts, numbers } = Astro.props;
       <button type="button" class="icon-btn" data-step="1" aria-label={c(locale, 'shelf.next')}>
         →
       </button>
-      <span class="hint">{c(locale, 'shelf.hint')}</span>
+      <span class="count mono" aria-live="polite" data-count>
+        {`01 / ${String(posts.length).padStart(2, '0')}`}
+      </span>
     </div>
   )}
 </section>
@@ -74,6 +80,8 @@ const { locale, posts, numbers } = Astro.props;
         book.inert = depth > 0;
       });
       if (hadFocus) books[front].focus();
+      const count = shelf.querySelector('[data-count]');
+      if (count) count.textContent = `${String(front + 1).padStart(2, '0')} / ${String(books.length).padStart(2, '0')}`;
     };
     shelf.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
       b.addEventListener('click', () => show(Number(b.dataset.step))),
