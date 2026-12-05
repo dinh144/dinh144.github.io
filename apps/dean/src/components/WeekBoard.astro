@@ -31,7 +31,7 @@ const id = `week-${week.start.toISOString().slice(0, 10)}`;
         {day.posts.length ? (
           day.posts.map((post) => (
             <a class="cell-note" href={paths.post(post)} lang={post.contentLocale}>
-              <span class="cell-num" aria-hidden="true">
+              <span class="cell-num" aria-hidden="true" transition:name={`num-${post.slug}`}>
                 {String(numbers.get(post.slug) ?? '').padStart(2, '0')}
               </span>
               <span class="cell-title">{post.data.title}</span>

@@ -62,7 +62,7 @@ const nav = [
       {c(locale, 'skip')}
     </a>
     <div class="wrap">
-      <ul class="status" aria-label={c(locale, 'status')}>
+      <ul class="status" aria-label={c(locale, 'status')} transition:name="status">
         <li title={c(locale, 'status.clock')}>HCMC::<b data-clock>--:--</b></li>
         <li title={c(locale, 'status.notes')}>NOTES::<b>{String(notes.length).padStart(3, '0')}</b></li>
         {notes[0] && (
@@ -73,7 +73,7 @@ const nav = [
         )}
         <li>LANG::<b>{locale.toUpperCase()}</b></li>
       </ul>
-      <header class="site-header">
+      <header class="site-header" transition:name="site-header">
         <DeanLogo class="brand" locale={locale} href={paths.home(locale)} state={logoState} />
         <nav class="nav" aria-label={c(locale, 'mainNav')}>
           {nav.map((item) => (

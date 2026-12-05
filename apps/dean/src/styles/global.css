@@ -1272,3 +1272,179 @@ a {
     order: 1;
   }
 }
+
+/* ---------- Round 6 ---------- */
+/* Small mono labels never drop under 12 px. */
+.strip li > .mono,
+.hint {
+  font-size: 12px;
+}
+.hint {
+  opacity: 1;
+  color: var(--muted);
+}
+/* Note page: the week strip takes the right column and marks the note on screen. */
+.article-head.is-note ~ .article-grid {
+  justify-content: space-between;
+}
+.rail {
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+.strip .is-here {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--orange);
+  padding-left: 10px;
+}
+.strip .is-here a {
+  text-decoration: none;
+  font-weight: 600;
+}
+/* Big numbers in the side column: series parts, part counts. */
+.card-num {
+  display: block;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-top: 6px;
+}
+/* About: text on the left, the ledger's numbers on the right, a colophon below. */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 32px 64px;
+  align-items: start;
+}
+.tally {
+  padding-top: 24px;
+}
+.tally dl,
+.colophon dl {
+  margin: 0;
+  border-top: 1px solid var(--ink);
+}
+.tally dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tally dt {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.tally dd {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(56px, 7vw, 104px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.tally dd.tally-date {
+  font-size: clamp(32px, 3.4vw, 48px);
+}
+.colophon {
+  margin: 56px 0 72px;
+}
+.colophon dl > div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.colophon dt {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.colophon dd {
+  margin: 0;
+  font-size: 18px;
+}
+.colophon a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  margin: -12px 0;
+}
+.f-read {
+  font-family: var(--serif);
+}
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 20px;
+}
+.swatch i {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+/* Shared-element morph between a note number and the note page; never in reading mode or reduced motion. */
+[data-motion='reduce']::view-transition-group(*),
+[data-motion='reduce']::view-transition-old(*),
+[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}
+@media (max-width: 760px) {
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .tally {
+    padding-top: 0;
+  }
+  .colophon dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .card-num {
+    font-size: 44px;
+  }
+}
+/* Page changes: the chrome swaps at once, the old page fades out fast, the new one rises in; note numbers morph. */
+.book-num,
+.cell-num,
+.hero-num span {
+  view-transition-class: num;
+}
+html::view-transition-old(root) {
+  animation: 140ms ease-out both vt-out !important;
+}
+html::view-transition-new(root) {
+  animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms both vt-in !important;
+}
+html::view-transition-group(status),
+html::view-transition-group(site-header),
+html::view-transition-new(status),
+html::view-transition-new(site-header) {
+  animation: none !important;
+}
+html::view-transition-old(status),
+html::view-transition-old(site-header) {
+  display: none;
+}
+html::view-transition-group(*.num) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

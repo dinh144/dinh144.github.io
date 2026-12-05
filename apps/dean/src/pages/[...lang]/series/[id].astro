@@ -20,7 +20,7 @@ const { locale, series } = Astro.props as { locale: Locale; series: SeriesInfo }
   </header>
   <ol class="stream">
     {series.parts.map((post) => (
-      <PostCard post={post} />
+      <PostCard post={post} num={post.data.series?.part} />
     ))}
   </ol>
 </Layout>

@@ -1,9 +1,11 @@
 ---
 import { t, type Locale } from '@blog/core/i18n';
-import { getPage } from '@blog/core/posts';
+import { getPage, getPosts } from '@blog/core/posts';
 import { localePaths } from '@blog/core/routes';
+import { SITE } from '@blog/core/site';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { c, stamp } from '../../lib/copy';
 
 export const getStaticPaths = () => localePaths();
 
@@ -11,11 +13,82 @@ const { locale } = Astro.props as { locale: Locale };
 const page = await getPage(locale, 'about');
 const rendered = page ? await render(page) : undefined;
 const Content = rendered?.Content;
+const posts = await getPosts(locale);
+const first = posts.at(-1)?.data.date;
+const numbers = [
+  { n: posts.filter((p) => p.data.type === 'note').length, label: c(locale, 'about.notes') },
+  { n: posts.filter((p) => p.data.type !== 'note').length, label: c(locale, 'about.posts') },
+];
+const swatches = [
+  ['#D6D6D5', 'paper'],
+  ['#1E1E1E', 'ink'],
+  ['#FF6A1A', 'orange'],
+];
 ---
 
 <Layout locale={locale} title={page?.data.title ?? t(locale, 'nav.about')} description={page?.data.description}>
-  <article class="article-head">
-    <h1>{page?.data.title ?? t(locale, 'nav.about')}</h1>
-    <div class="prose">{Content && <Content />}</div>
-  </article>
+  <div class="about">
+    <article class="article-head">
+      <h1>{page?.data.title ?? t(locale, 'nav.about')}</h1>
+      <div class="prose">{Content && <Content />}</div>
+    </article>
+    <section class="tally" aria-labelledby="tally-h">
+      <h2 id="tally-h" class="label">{c(locale, 'about.numbers')}</h2>
+      <dl>
+        {numbers.map(({ n, label }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{String(n).padStart(3, '0')}</dd>
+          </div>
+        ))}
+        {first && (
+          <div>
+            <dt>{c(locale, 'about.since')}</dt>
+            <dd class="tally-date">
+              <time datetime={first.toISOString().slice(0, 10)}>
+                {stamp(first, locale)} {first.getUTCFullYear()}
+              </time>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  </div>
+  <section class="colophon" aria-labelledby="colophon-h">
+    <h2 id="colophon-h" class="label">{c(locale, 'colophon')}</h2>
+    <dl>
+      <div>
+        <dt>{c(locale, 'col.type')}</dt>
+        <dd>
+          <span class="f-ui">Hanken Grotesk</span> · <span class="f-read">Newsreader</span> ·{' '}
+          <span class="mono">JetBrains Mono</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{c(locale, 'col.paper')}</dt>
+        <dd>
+          {swatches.map(([hex, name]) => (
+            <span class="swatch">
+              <i style={`background:${hex}`} aria-hidden="true"></i>
+              <span class="mono">{hex}</span> {name}
+            </span>
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt>{c(locale, 'col.stack')}</dt>
+        <dd>Astro · Pagefind · Sveltia CMS · Giscus</dd>
+      </div>
+      <div>
+        <dt>{c(locale, 'col.host')}</dt>
+        <dd>GitHub Pages</dd>
+      </div>
+      <div>
+        <dt>{c(locale, 'col.source')}</dt>
+        <dd>
+          <a href={`https://github.com/${SITE.repo}`}>github.com/{SITE.repo}</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
 </Layout>

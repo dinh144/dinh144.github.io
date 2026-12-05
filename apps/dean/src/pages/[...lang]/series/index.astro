@@ -17,6 +17,9 @@ const list = await getSeriesList(locale);
       {list.map((series) => (
         <li class="card">
           <p class="card-side">
+            <span class="card-num" aria-hidden="true">
+              {String(series.parts.length).padStart(2, '0')}
+            </span>
             <span class="pill-tag">{t(locale, 'series.parts', { n: series.parts.length })}</span>
           </p>
           <div class="card-main">

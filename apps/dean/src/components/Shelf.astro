@@ -37,7 +37,7 @@ const { locale, posts, numbers } = Astro.props;
           <span class="book-kicker">
             {n ? `NOTE:: N°${String(n).padStart(3, '0')}` : t(locale, `type.${post.data.type}`)}
           </span>
-          <span class="book-num" aria-hidden="true">
+          <span class="book-num" aria-hidden="true" transition:name={n ? `num-${post.slug}` : undefined}>
             {String(n ?? post.data.date.getUTCDate()).padStart(2, '0')}
           </span>
           <span class="book-title">{post.data.title}</span>

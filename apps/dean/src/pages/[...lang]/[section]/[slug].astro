@@ -42,7 +42,7 @@ const lang = post.contentLocale;
     <header class={noteNo ? 'article-head is-note' : 'article-head'} lang={lang}>
       {noteNo && (
         <p class="hero-num" lang={locale}>
-          <span aria-hidden="true">{String(noteNo).padStart(2, '0')}</span>
+          <span aria-hidden="true" transition:name={`num-${post.slug}`}>{String(noteNo).padStart(2, '0')}</span>
           <span class="visually-hidden">{c(locale, 'note.no', { n: noteNo })}</span>
         </p>
       )}
@@ -120,7 +120,14 @@ const lang = post.contentLocale;
             </a>
           )}
         </nav>
-        {data.comments && <Giscus slug={post.slug} locale={locale} />}
+        {data.comments && (
+          <Giscus
+            slug={post.slug}
+            locale={locale}
+            lightTheme={new URL('/giscus/light.css', Astro.site).href}
+            darkTheme={new URL('/giscus/dark.css', Astro.site).href}
+          />
+        )}
       </div>
       {week && (
         <aside class="rail" aria-labelledby="rail-h">

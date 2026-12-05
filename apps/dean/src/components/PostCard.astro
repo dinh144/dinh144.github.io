@@ -8,8 +8,10 @@ import { excerpt, stamp } from '../lib/copy';
 interface Props {
   post: Post;
   heading?: 'h2' | 'h3';
+  /** Show this big number in the side column (part number in a series) instead of the type pill. */
+  num?: number;
 }
-const { post, heading = 'h2' } = Astro.props;
+const { post, heading = 'h2', num } = Astro.props;
 const { data } = post;
 const Heading = heading;
 const type = data.series ? `${t(post.locale, 'type.series')} · ${data.series.part}` : t(post.locale, `type.${data.type}`);
@@ -21,7 +23,13 @@ const summary = data.description || (data.type === 'note' ? excerpt(post.entry.b
     <time class="mono" datetime={data.date.toISOString()}>
       {stamp(data.date, post.locale)} {data.date.getUTCFullYear()}
     </time>
-    <span class="pill-tag">{type}</span>
+    {num ? (
+      <span class="card-num" aria-hidden="true">
+        {String(num).padStart(2, '0')}
+      </span>
+    ) : (
+      <span class="pill-tag">{type}</span>
+    )}
   </p>
   <div class="card-main" lang={post.contentLocale}>
     <Heading>
