@@ -1,6 +1,6 @@
 ---
 name: verify-theme
-description: Build one lab theme and capture evidence (screenshots at 390 px and 1440 px in light, dark, reduced-motion and reading mode, plus a JSON report of console errors, failed requests, lang, h1, overflow, touch targets and the motion contract). Use before reporting any theme work as done, after visual changes, and when reviewing a theme.
+description: Build the site theme and capture evidence (screenshots at 390 px and 1440 px in light, dark, reduced-motion and reading mode, plus a JSON report of console errors, failed requests, lang, h1, overflow, touch targets and the motion contract). Use before reporting any theme work as done, after visual changes, and when reviewing a theme.
 ---
 
 # verify-theme
@@ -16,7 +16,7 @@ node scripts/verify-theme.mjs <theme> --only=home,article
 ```
 
 Run it from the workspace root (in a worktree: the worktree root, after `pnpm install`).
-It serves `apps/<theme>/dist` at `/lab/<theme>/` on a local port, drives Chromium with Playwright,
+It serves `apps/<theme>/dist` at `/` on a local port, drives Chromium with Playwright,
 and writes:
 
 - `apps/<theme>/.verify/shots/<route>.<desktop|mobile>.<mode>.png`

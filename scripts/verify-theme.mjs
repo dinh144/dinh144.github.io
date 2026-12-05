@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build one theme, serve it under /lab/<name>/, and capture evidence with Playwright:
+// Build one theme, serve it at the site root, and capture evidence with Playwright:
 // screenshots (desktop 1440x900 + mobile 390x844; light, dark, reduced motion, reading mode)
 // and a JSON report of console errors, failed requests and contract checks.
 //
@@ -34,7 +34,7 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
-/* ---------- static server: /lab/<name>/* -> dist, /media/* -> content/media ---------- */
+/* ---------- static server: /* -> dist, /media/* -> content/media ---------- */
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -52,13 +52,14 @@ const TYPES = {
   '.txt': 'text/plain',
   '.pf_meta': 'application/octet-stream',
 };
-const prefix = `/lab/${name}`;
+// Every app builds for the site root (Astro base '/').
+const prefix = '';
 function resolveFile(urlPath) {
   const path = decodeURIComponent(urlPath.split('?')[0]);
   let base;
   let rest;
-  if (path.startsWith(`${prefix}/`) || path === prefix) [base, rest] = [dist, path.slice(prefix.length)];
-  else if (path.startsWith('/media/')) [base, rest] = [join(root, 'content', 'media'), path.slice(6)];
+  if (path.startsWith('/media/')) [base, rest] = [join(root, 'content', 'media'), path.slice(6)];
+  else if (path.startsWith(`${prefix}/`) || path === prefix) [base, rest] = [dist, path.slice(prefix.length)];
   else return null;
   let file = normalize(join(base, rest));
   if (!file.startsWith(base)) return null;

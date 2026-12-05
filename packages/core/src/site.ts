@@ -1,5 +1,5 @@
 /**
- * Site-wide settings shared by the hub and every theme.
+ * Site-wide settings shared by every theme.
  * The blog is called "dean" (reads like "Đinh"); the author and the GitHub handle stay dinh144.
  */
 export const SITE = {
@@ -16,7 +16,7 @@ export const SITE = {
     category: 'Announcements',
     categoryId: 'DIC_kwDOVn33H84DKteF',
   },
-  /** Analytics stay off in the lab; the winning theme turns them on with PUBLIC_ANALYTICS=on. */
+  /** Analytics are off (owner decision 2026-12-06); turn them on with PUBLIC_ANALYTICS=on and a code here. */
   analytics: {
     goatcounterCode: '',
     clarityId: '',

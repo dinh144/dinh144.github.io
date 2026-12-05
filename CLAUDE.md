@@ -1,8 +1,9 @@
-# Blog design lab (dinh144.github.io)
+# dean blog (dinh144.github.io)
 
-Bilingual personal dev blog: Vietnamese at the root, English under `/en/`. Right now the repo is a **design lab**:
-one shared content store and core package, plus four complete concept themes that compete. The winner later
-moves to the site root and the rest get deleted.
+Bilingual personal dev blog: Vietnamese at the root, English under `/en/`. One content store, one core package and
+one theme, `apps/dean` ("Press-room ledger"), served at the site root. The design lab that picked it (four other
+themes and a hub) was removed on 2026-12-06 and lives in the git tag `lab-final-2026-12`; old `/lab/...` links are
+redirected by the 404 page.
 
 ## Map
 - `content/` – the only content. `posts/{vi,en}/<slug>.md` (same slug = same post), `series/<id>.yml`,
@@ -10,11 +11,10 @@ moves to the site root and the rest get deleted.
 - `packages/core` (`@blog/core`) – schema, collections, i18n strings, routes/paths, post queries, RSS, OG images,
   Markdown pipeline (KaTeX + dual Shiki), client preferences + sound, the dean logo (`brand/`: Open Bot Avatar Cloud + 41 states), and shared components
   (Seo, PrefsInit, Giscus, Analytics, Search, DeanLogo). Themes import from here; they never duplicate it.
-- `apps/hub` – site root during the lab: lab index, Sveltia CMS at `/admin/` (config in `public/admin/config.yml`).
-- `apps/base` – reference theme: every route and feature, plain styling. New themes start as a copy of it.
-- `apps/<concept>` – concept themes `ink`, `signal`, `rhythm`, `constellation`, each served at `/lab/<concept>/`.
-- `docs/concepts/<concept>.md` – the brief each theme is built from.
-- `scripts/build-all.mjs` – builds hub + all themes and assembles `dist/` for GitHub Pages.
+- `apps/dean` – the site: every route at `/`, Sveltia CMS at `/admin/` (config in `public/admin/config.yml`),
+  `public/media` links to `content/media`. A new theme starts as a copy of it.
+- `docs/research/dean-2026-12/` – the research behind the dean design.
+- `scripts/build-all.mjs` – builds `apps/dean` and assembles `dist/` for GitHub Pages.
 - `scripts/verify-theme.mjs` – build + screenshot + contract checks for one theme (see the verify-theme skill).
 - `tools/claude/` – committed copy of the Claude Code harness (agents, skills, settings); `scripts/setup-claude.sh`
   installs it into `.claude/`.

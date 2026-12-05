@@ -16,3 +16,11 @@ import Layout from '../layouts/Layout.astro';
     </p>
   </section>
 </Layout>
+
+<script is:inline>
+  // The design lab moved on 2026-12-06: /lab/dean/<path> now lives at /<path>, other /lab/ pages are gone.
+  (() => {
+    const m = location.pathname.match(/^\/lab\/([^/]+)(\/.*)?$/);
+    if (m) location.replace(m[1] === 'dean' ? (m[2] || '/') + location.search + location.hash : '/');
+  })();
+</script>

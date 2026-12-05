@@ -27,7 +27,7 @@ export const paths = {
   search: (locale: Locale) => href(locale, '/search/'),
   rss: (locale: Locale) => href(locale, '/rss.xml'),
   og: (locale: Locale, slug: string) => href(locale, `/og/${slug}.png`),
-  /** Root-level media uploaded through the CMS (served by the hub at /media). */
+  /** Root-level media uploaded through the CMS (served at /media from apps/dean/public). */
   media: (file: string) => (file.startsWith('http') ? file : `/media/${file.replace(/^\/?media\//, '')}`),
 };
 
