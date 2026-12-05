@@ -68,6 +68,7 @@ const nav = [
         {notes[0] && (
           <li title={c(locale, 'status.last')}>
             LAST::<b>{stamp(notes[0].data.date, locale)}</b>
+            <b data-since={notes[0].data.date.toISOString().slice(0, 10)} title={c(locale, 'status.since')}></b>
           </li>
         )}
         <li>LANG::<b>{locale.toUpperCase()}</b></li>
@@ -120,6 +121,15 @@ const nav = [
       const tickClock = () =>
         document.querySelectorAll('[data-clock]').forEach((el) => (el.textContent = clock.format(new Date())));
       document.addEventListener('astro:page-load', tickClock);
+
+      // "(30d)" after the latest note date: days since it, in Ho Chi Minh City time.
+      document.addEventListener('astro:page-load', () => {
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+        document.querySelectorAll<HTMLElement>('[data-since]').forEach((el) => {
+          const days = Math.round((Date.parse(today) - Date.parse(el.dataset.since ?? '')) / 86_400_000);
+          el.textContent = Number.isFinite(days) && days > 0 ? ` (${days}d)` : '';
+        });
+      });
       setInterval(tickClock, 30_000);
 
       // Ctrl/⌘ K opens search.

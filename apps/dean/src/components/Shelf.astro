@@ -59,6 +59,7 @@ const { locale, posts, numbers } = Astro.props;
       <span class="count mono" aria-live="polite" data-count>
         {`01 / ${String(posts.length).padStart(2, '0')}`}
       </span>
+      <span class="hint" aria-hidden="true">{c(locale, 'shelf.keys')}</span>
     </div>
   )}
 </section>

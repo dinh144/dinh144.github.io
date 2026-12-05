@@ -1034,3 +1034,56 @@ a {
     font-size: 36px;
   }
 }
+
+/* ---------- round 3 ---------- */
+.shelf-stack {
+  margin-top: 22px;
+  height: 600px;
+}
+.book {
+  width: min(440px, 80%);
+  height: 540px;
+}
+.book-num {
+  font-size: 210px;
+}
+.book-title {
+  font-size: 27px;
+}
+.recent {
+  margin-top: 40px;
+  max-width: 820px;
+}
+.status li:nth-child(n + 4) {
+  display: list-item;
+}
+@media (max-width: 760px) {
+  .status li:last-child {
+    display: none;
+  }
+  .nav {
+    mask-image: none;
+    gap: 0;
+  }
+  .nav a {
+    padding: 8px 7px;
+    font-size: 14px;
+  }
+  .shelf-stack {
+    margin-top: 0;
+    height: 420px;
+  }
+  .book {
+    width: 280px;
+    height: 380px;
+  }
+  .book-num {
+    font-size: 130px;
+  }
+  .book-title {
+    font-size: 22px;
+  }
+  .hint {
+    display: none;
+  }
+}

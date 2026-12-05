@@ -1,18 +1,36 @@
 ---
 import Search from '@blog/core/components/Search.astro';
 import { t, type Locale } from '@blog/core/i18n';
+import { getPosts } from '@blog/core/posts';
+import { paths } from '@blog/core/routes';
 import { localePaths } from '@blog/core/routes';
+import { c, stamp } from '../../lib/copy';
 import Layout from '../../layouts/Layout.astro';
 
 export const getStaticPaths = () => localePaths();
 
 const { locale } = Astro.props as { locale: Locale };
+const recent = (await getPosts(locale)).slice(0, 5);
 ---
 
 <Layout locale={locale} title={t(locale, 'search.title')} noindex>
   <h1>{t(locale, 'search.title')}</h1>
-  <p class="meta" style="margin-bottom: 24px">
-    {t(locale, 'search.hint')}
-  </p>
+  <p class="lede">{t(locale, 'search.hint')}</p>
   <Search locale={locale} />
+  <section class="recent" aria-labelledby="recent-h">
+    <h2 id="recent-h" class="label">{c(locale, 'recent')}</h2>
+    <ol class="ledger">
+      {recent.map((post) => (
+        <li>
+          <time class="mono" datetime={post.data.date.toISOString()}>
+            {stamp(post.data.date, locale)}
+          </time>
+          <span class="pill-tag">{t(locale, `type.${post.data.type}`)}</span>
+          <a href={paths.post(post)} lang={post.contentLocale}>
+            {post.data.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
 </Layout>
