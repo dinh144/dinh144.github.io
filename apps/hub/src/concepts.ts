@@ -1,6 +1,11 @@
 /** Lab themes served under /lab/<id>/. `base` is the plain reference theme. */
 export const CONCEPTS = [
   {
+    id: 'dean',
+    vi: { name: 'Sổ ghi', blurb: 'Sổ ghi theo ngày: kệ ghi chú 3D, giấy xám, mực đen, một chấm cam.' },
+    en: { name: 'Ledger', blurb: 'A dated ledger: a 3D shelf of notes, grey paper, ink and one orange dot.' },
+  },
+  {
     id: 'ink',
     vi: { name: 'Mực & giấy', blurb: 'Giấy ấm, mực loang khi cuộn, dấu thanh rơi vào chỗ.' },
     en: { name: 'Ink & paper', blurb: 'Warm paper, ink that spreads as you scroll, tone marks dropping into place.' },

@@ -1,0 +1,86 @@
+---
+/**
+ * Shelf of the latest notes as 3D booklets (the D2 home hero). Every card is a real link; only the front one is
+ * reachable (the rest are inert). Arrow buttons and ← → cycle the stack. Transitions run only with full motion.
+ */
+import { t, type Locale } from '@blog/core/i18n';
+import type { Post } from '@blog/core/posts';
+import { paths } from '@blog/core/routes';
+import { c, stamp } from '../lib/copy';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+  numbers: Map<string, number>;
+}
+const { locale, posts, numbers } = Astro.props;
+---
+
+<section class="shelf" aria-label={c(locale, 'shelf')} data-shelf>
+  <div class="shelf-stack">
+    {posts.map((post, i) => {
+      const n = numbers.get(post.slug);
+      return (
+        <a
+          class="book"
+          href={paths.post(post)}
+          style={`--i:${i}`}
+          data-book
+          inert={i > 0 ? true : undefined}
+          lang={post.contentLocale}
+        >
+          <span class="book-kicker">
+            {n ? `NOTE:: N°${String(n).padStart(3, '0')}` : t(locale, `type.${post.data.type}`)}
+          </span>
+          <span class="book-num" aria-hidden="true">
+            {String(n ?? post.data.date.getUTCDate()).padStart(2, '0')}
+          </span>
+          <span class="book-title">{post.data.title}</span>
+          <span class="book-foot">
+            <span class="pill-tag">{post.contentLocale.toUpperCase()}</span>
+            <span>{stamp(post.data.date, locale)} {post.data.date.getUTCFullYear()}</span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+  {posts.length > 1 && (
+    <div class="shelf-controls">
+      <button type="button" class="icon-btn" data-step="-1" aria-label={c(locale, 'shelf.prev')}>
+        ←
+      </button>
+      <button type="button" class="icon-btn" data-step="1" aria-label={c(locale, 'shelf.next')}>
+        →
+      </button>
+      <span class="hint">{c(locale, 'shelf.hint')}</span>
+    </div>
+  )}
+</section>
+
+<script>
+  function mount() {
+    const shelf = document.querySelector<HTMLElement>('[data-shelf]');
+    if (!shelf || shelf.dataset.bound) return;
+    shelf.dataset.bound = '1';
+    const books = [...shelf.querySelectorAll<HTMLElement>('[data-book]')];
+    let front = 0;
+    const show = (step: number) => {
+      front = (front + step + books.length) % books.length;
+      books.forEach((book, i) => {
+        const depth = (i - front + books.length) % books.length;
+        book.style.setProperty('--i', String(depth));
+        book.inert = depth > 0;
+      });
+    };
+    shelf.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => show(Number(b.dataset.step))),
+    );
+    shelf.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(e.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', mount);
+</script>

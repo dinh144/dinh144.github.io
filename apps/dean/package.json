@@ -1,0 +1,27 @@
+{
+  "name": "dean",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Concept theme D2 Press-room ledger: dated note ledger, 3D note shelf, grey paper and ink with one orange accent.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.4",
+    "@blog/core": "workspace:*",
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "astro": "7.4.7",
+    "katex": "0.19.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "pagefind": "1.6.0",
+    "typescript": "6.0.3"
+  }
+}

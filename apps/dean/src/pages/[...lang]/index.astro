@@ -1,0 +1,55 @@
+---
+import { t, type Locale } from '@blog/core/i18n';
+import { getPosts } from '@blog/core/posts';
+import { localePaths, paths } from '@blog/core/routes';
+import { SITE } from '@blog/core/site';
+import Shelf from '../../components/Shelf.astro';
+import Layout from '../../layouts/Layout.astro';
+import { c, noteNumbers, stamp } from '../../lib/copy';
+
+export const getStaticPaths = () => localePaths();
+
+const { locale } = Astro.props as { locale: Locale };
+const posts = await getPosts(locale);
+const notes = posts.filter((p) => p.data.type === 'note');
+const numbers = noteNumbers(posts);
+// The shelf holds the latest notes; before there are any, it holds the latest posts.
+const shelf = (notes.length ? notes : posts).slice(0, 5);
+const feed = posts.slice(0, 10);
+const tagline =
+  locale === 'vi'
+    ? 'Sổ ghi hằng ngày về lập trình, máy học và tiếng Anh.'
+    : 'A daily ledger on programming, machine learning and learning English.';
+---
+
+<Layout locale={locale} title={SITE.name} description={tagline}>
+  <h1 class="visually-hidden">{SITE.name}: {tagline}</h1>
+  {posts.length ? (
+    <div class="home">
+      <Shelf locale={locale} posts={shelf} numbers={numbers} />
+      <section class="news" aria-labelledby="news-h">
+        <h2 id="news-h" class="label">{c(locale, 'news')}</h2>
+        <ol class="ledger">
+          {feed.map((post) => (
+            <li>
+              <time class="mono" datetime={post.data.date.toISOString()}>
+                {stamp(post.data.date, locale)}
+              </time>
+              <span class="pill-tag">{t(locale, `type.${post.data.type}`)}</span>
+              <a href={paths.post(post)} lang={post.contentLocale}>
+                {post.data.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+        {notes.length > 0 && (
+          <a class="more" href={paths.section(locale, 'notes')}>
+            {c(locale, 'notes.all', { n: notes.length })} →
+          </a>
+        )}
+      </section>
+    </div>
+  ) : (
+    <p>{t(locale, 'list.empty')}</p>
+  )}
+</Layout>

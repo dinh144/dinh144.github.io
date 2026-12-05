@@ -1,0 +1,135 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/jetbrains-mono';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Analytics from '@blog/core/components/Analytics.astro';
+import DeanLogo from '@blog/core/components/DeanLogo.astro';
+import PrefsInit from '@blog/core/components/PrefsInit.astro';
+import Seo from '@blog/core/components/Seo.astro';
+import { otherLocale, t, type Locale } from '@blog/core/i18n';
+import { deanFaviconHref } from '@blog/core/brand/logo';
+import { getPosts } from '@blog/core/posts';
+import { paths, switchLocale, unlocalize } from '@blog/core/routes';
+import { SITE } from '@blog/core/site';
+import { ClientRouter } from 'astro:transitions';
+import PrefsControls from '../components/PrefsControls.astro';
+import { c, stamp } from '../lib/copy';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  published?: Date;
+  available?: Locale[];
+  /** Show the reading-mode toggle (article pages). */
+  reading?: boolean;
+  noindex?: boolean;
+  /** Base state of the header logo: 'confused' on the 404 page. */
+  logoState?: 'idle' | 'confused';
+}
+
+const { locale, reading = false, logoState = 'idle', ...seo } = Astro.props;
+const here = unlocalize(Astro.url.pathname);
+const other = otherLocale(locale);
+const otherHref =
+  seo.available && !seo.available.includes(other) ? paths.home(other) : switchLocale(Astro.url.pathname, other);
+const notes = (await getPosts(locale)).filter((p) => p.data.type === 'note');
+const nav = [
+  { href: paths.section(locale, 'notes'), label: t(locale, 'nav.notes'), match: '/notes/' },
+  { href: paths.section(locale, 'posts'), label: t(locale, 'nav.posts'), match: '/posts/' },
+  { href: paths.seriesList(locale), label: t(locale, 'nav.series'), match: '/series/' },
+  { href: paths.section(locale, 'links'), label: t(locale, 'nav.links'), match: '/links/' },
+  { href: paths.about(locale), label: t(locale, 'nav.about'), match: '/about/' },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={deanFaviconHref()} />
+    <PrefsInit />
+    <Seo locale={locale} {...seo} />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {c(locale, 'skip')}
+    </a>
+    <div class="wrap">
+      <ul class="status" aria-label={c(locale, 'status')}>
+        <li title={c(locale, 'status.clock')}>HCMC::<b data-clock>--:--</b></li>
+        <li title={c(locale, 'status.notes')}>NOTES::<b>{String(notes.length).padStart(3, '0')}</b></li>
+        {notes[0] && (
+          <li title={c(locale, 'status.last')}>
+            LAST::<b>{stamp(notes[0].data.date, locale)}</b>
+          </li>
+        )}
+        <li>LANG::<b>{locale.toUpperCase()}</b></li>
+      </ul>
+      <header class="site-header">
+        <DeanLogo class="brand" locale={locale} href={paths.home(locale)} state={logoState} />
+        <nav class="nav" aria-label={c(locale, 'mainNav')}>
+          {nav.map((item) => (
+            <a href={item.href} aria-current={here.startsWith(item.match) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div class="tools">
+          <a
+            class="icon-btn kbd"
+            href={paths.search(locale)}
+            aria-label={c(locale, 'search')}
+            aria-keyshortcuts="Control+K Meta+K"
+            data-search
+          >
+            ⌘K
+          </a>
+          <PrefsControls locale={locale} reading={reading} />
+          <a class="icon-btn" href={otherHref} hreflang={other} lang={other}>
+            {other.toUpperCase()}
+          </a>
+        </div>
+      </header>
+      <main id="main" data-pagefind-body>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <span>{t(locale, 'footer.license', SITE.license)}</span>
+        <span>
+          <a href={paths.rss(locale)}>RSS</a> · <a href={paths.tags(locale)}>{t(locale, 'nav.tags')}</a> ·{' '}
+          <a href={SITE.github}>GitHub</a>
+        </span>
+      </footer>
+    </div>
+    <Analytics locale={locale} />
+    <script>
+      import { applyPrefs, watchSystemPrefs } from '@blog/core/client/preferences';
+      // ClientRouter swaps <html> attributes on navigation; re-apply the stored preferences.
+      document.addEventListener('astro:after-swap', () => applyPrefs());
+      watchSystemPrefs();
+
+      // Status-bar clock in Ho Chi Minh City time; text only, so it also runs with reduced motion.
+      const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+      const tickClock = () =>
+        document.querySelectorAll('[data-clock]').forEach((el) => (el.textContent = clock.format(new Date())));
+      document.addEventListener('astro:page-load', tickClock);
+      setInterval(tickClock, 30_000);
+
+      // Ctrl/⌘ K opens search.
+      document.addEventListener('keydown', (event) => {
+        if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+        const link = document.querySelector<HTMLAnchorElement>('[data-search]');
+        if (!link) return;
+        event.preventDefault();
+        link.click();
+      });
+    </script>
+  </body>
+</html>
