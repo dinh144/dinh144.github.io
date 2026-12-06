@@ -1799,3 +1799,78 @@ html::view-transition-new(*.num) {
     display: none;
   }
 }
+/* Phones: empty days are small squares in one seven-column row; written days take the full width. */
+@media (max-width: 760px) {
+  #main .board {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #main .board .cell:not(.is-empty) {
+    grid-column: 1 / -1;
+  }
+  #main .board .cell.is-empty {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 56px;
+    padding: 6px 2px;
+    text-align: center;
+  }
+  #main .board .cell.is-empty .cell-none {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cell.is-today {
+    outline-offset: -2px;
+  }
+}
+.article-head.is-note {
+  column-gap: 36px;
+}
+.ledger .is-today a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+}
+@media (max-width: 760px) {
+  /* Phones: headline, today, then the shelf with its controls; the week squares follow it. */
+  .home .weekbar {
+    order: 0;
+    margin: 4px 0 8px;
+  }
+  .home .shelf {
+    order: -1;
+  }
+  .home .masthead {
+    order: -3;
+  }
+  .home .ledger-today {
+    order: -2;
+  }
+  /* Keep the entry type as a small mono label above the title. */
+  .home .ledger .pill-tag,
+  .recent .ledger .pill-tag {
+    display: inline-block;
+    grid-column: 2;
+    justify-self: start;
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .home .ledger li > a,
+  .recent .ledger li > a {
+    grid-column: 2;
+  }
+}
+@media (max-width: 760px) {
+  .home .ledger li,
+  .recent .ledger li {
+    row-gap: 2px;
+  }
+}

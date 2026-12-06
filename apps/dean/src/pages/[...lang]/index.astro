@@ -36,6 +36,7 @@ const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { w
           data-latest-note={notes[0]?.data.date.toISOString().slice(0, 10)}
           data-today-label={c(locale, 'today')}
           data-today-empty={c(locale, 'today.empty')}
+          data-today-href="/admin/"
         ></ol>
         {week && (
           <a class="weekbar" href={paths.section(locale, 'notes')}>
@@ -98,8 +99,10 @@ const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { w
     const label = document.createElement('span');
     label.className = 'mono';
     label.textContent = ledger.dataset.todayLabel ?? '';
-    const text = document.createElement('span');
-    text.textContent = ledger.dataset.todayEmpty ?? '';
+    // The prompt opens the CMS, where the day's note gets written.
+    const text = document.createElement('a');
+    text.href = ledger.dataset.todayHref ?? '/admin/';
+    text.textContent = `${ledger.dataset.todayEmpty ?? ''} →`;
     row.append(label, text);
     ledger.prepend(row);
   }
