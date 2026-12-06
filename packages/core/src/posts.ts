@@ -43,8 +43,10 @@ function splitId(id: string): { locale: Locale; slug: string } {
 
 const showDrafts = !import.meta.env.PROD;
 
+// Production hides drafts and posts dated in the future; the hourly deploy publishes them on time.
 async function loadEntries() {
-  return getCollection('posts', (entry) => showDrafts || !entry.data.draft);
+  const now = Date.now();
+  return getCollection('posts', (entry) => showDrafts || (!entry.data.draft && entry.data.date.getTime() <= now));
 }
 
 /** Every post for a locale, newest first. Missing translations fall back to the default locale. */

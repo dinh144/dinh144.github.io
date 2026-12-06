@@ -1,0 +1,48 @@
+name: Daily note reminder
+
+# 20:00 in Ho Chi Minh City: open an issue (GitHub emails it) when today has no published note.
+# Any push that brings today's note closes the reminder.
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Look for today's note
+        id: note
+        run: |
+          today=$(TZ=Asia/Ho_Chi_Minh date +%F)
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          found=no
+          shopt -s nullglob
+          for f in content/posts/*/*.md; do
+            head=$(awk 'NR==1 && /^---$/ {on=1; next} on && /^---$/ {exit} on' "$f")
+            if grep -qE "^date: ['\"]?$today" <<<"$head" && grep -qE '^type: note' <<<"$head" && ! grep -qE '^draft: true' <<<"$head"; then
+              found=yes; echo "found: $f"; break
+            fi
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+      - name: Open or close the reminder
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TODAY: ${{ steps.note.outputs.today }}
+          FOUND: ${{ steps.note.outputs.found }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          title="Daily note reminder: $TODAY"
+          open=$(gh issue list --state open --search "in:title \"Daily note reminder\"" --json number --jq '.[].number')
+          if [ "$FOUND" = yes ]; then
+            for n in $open; do gh issue close "$n" --comment "Today's note is published."; done
+          elif [ "$EVENT" != push ] && ! gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create --title "$title" --body "No note published for $TODAY yet. Ten minutes is enough."
+          fi

@@ -7,12 +7,11 @@ redirected by the 404 page.
 
 ## Map
 - `content/` – the only content. `posts/{vi,en}/<slug>.md` (same slug = same post), `series/<id>.yml`,
-  `pages/{vi,en}/about.md`, `media/` (CMS uploads, served at `/media/`). Edited by humans and Sveltia CMS.
+  `pages/{vi,en}/about.md`, `media/` (CMS uploads, served at `/media/`). New English posts arrive from the owner's private Obsidian vault through the Enveloppe plugin (pull requests into `content/posts/en/`).
 - `packages/core` (`@blog/core`) – schema, collections, i18n strings, routes/paths, post queries, RSS, OG images,
   Markdown pipeline (KaTeX + dual Shiki), client preferences + sound, the dean logo (`brand/`: Open Bot Avatar Cloud + 41 states), and shared components
   (Seo, PrefsInit, Giscus, Analytics, Search, DeanLogo). Themes import from here; they never duplicate it.
-- `apps/dean` – the site: every route at `/`, Sveltia CMS at `/admin/` (config in `public/admin/config.yml`),
-  `public/media` links to `content/media`. A new theme starts as a copy of it.
+- `apps/dean` – the site: every route at `/`; `public/media` links to `content/media`. A new theme starts as a copy of it.
 - `docs/research/dean-2026-12/` – the research behind the dean design.
 - `scripts/build-all.mjs` – builds `apps/dean` and assembles `dist/` for GitHub Pages.
 - `scripts/verify-theme.mjs` – build + screenshot + contract checks for one theme (see the verify-theme skill).

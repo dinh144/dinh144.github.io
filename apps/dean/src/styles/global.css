@@ -1832,11 +1832,6 @@ html::view-transition-new(*.num) {
 .article-head.is-note {
   column-gap: 36px;
 }
-.ledger .is-today a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--orange);
-}
 @media (max-width: 760px) {
   /* Phones: headline, today, then the shelf with its controls; the week squares follow it. */
   .home .weekbar {
@@ -1890,10 +1885,6 @@ html::view-transition-new(*.num) {
   font: 800 clamp(88px, 14vw, 200px) / 0.8 var(--font);
   letter-spacing: -0.06em;
   color: var(--ink);
-}
-.ledger .is-today a {
-  text-decoration-skip-ink: none;
-  text-underline-offset: 4px;
 }
 .head-count {
   letter-spacing: -0.04em;
