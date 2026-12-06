@@ -14,8 +14,10 @@ const recent = (await getPosts(locale)).slice(0, 5);
 ---
 
 <Layout locale={locale} title={t(locale, 'search.title')} noindex>
-  <h1>{t(locale, 'search.title')}</h1>
-  <p class="lede">{t(locale, 'search.hint')}</p>
+  <header class="page-head">
+    <h1>{t(locale, 'search.title')}</h1>
+    <p>{t(locale, 'search.hint')}</p>
+  </header>
   <Search locale={locale} />
   <section class="recent" aria-labelledby="recent-h">
     <h2 id="recent-h" class="label">{c(locale, 'recent')}</h2>

@@ -1448,3 +1448,199 @@ html::view-transition-group(*.num) {
     transform: translateY(10px);
   }
 }
+
+/* ---------- Round 7 ---------- */
+/* One page head everywhere: a 2 px ink rule, then the title at a fixed distance. */
+.page-head,
+.article-head {
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+  margin: 8px 0 32px;
+  padding: 20px 0 0;
+}
+.page-head h1,
+.article-head h1 {
+  margin: 0;
+}
+.page-head p {
+  margin: 12px 0 0;
+}
+/* The nav keeps one position on every page, whatever the tools on the right. */
+@media (min-width: 761px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .site-header .tools {
+    justify-self: end;
+  }
+  .site-header .brand {
+    justify-self: start;
+  }
+}
+/* Phones: empty days are one short row. */
+@media (max-width: 760px) {
+  #main .board .cell.is-empty {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}
+/* Home: the today row sits under the headline; on phones above the shelf. */
+.ledger-today:empty {
+  display: none;
+}
+.ledger-today {
+  margin-bottom: 28px;
+}
+@media (max-width: 760px) {
+  .home .ledger-today {
+    order: -1;
+    margin-bottom: 20px;
+  }
+}
+/* Shelf hint follows the input: keys with a mouse, swipe on touch. */
+.shelf {
+  touch-action: pan-y;
+}
+.hint {
+  font-size: 13px;
+  color: var(--ink);
+}
+.hint-swipe {
+  display: none;
+}
+@media (hover: none) {
+  .hint-keys {
+    display: none;
+  }
+  .hint-swipe {
+    display: inline;
+  }
+}
+@media (max-width: 760px) {
+  .hint {
+    display: inline;
+  }
+}
+/* Link posts: the outbound link is the page's main action. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg, var(--paper));
+  font: 600 16px/1 var(--font);
+  text-decoration: none;
+}
+.cta:hover {
+  background: var(--orange);
+  color: #1e1e1e;
+}
+/* Every post: the side column holds the week strip and the contents list as ledger rows. */
+.article-grid {
+  justify-content: space-between;
+}
+.side {
+  flex: 1 1 320px;
+  max-width: 460px;
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.side .rail,
+.side .toc {
+  position: static;
+  max-width: none;
+  flex: none;
+}
+.toc ol {
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.toc li {
+  border-bottom: 1px solid var(--rule);
+}
+.toc a {
+  display: block;
+  min-height: 44px;
+  padding: 11px 0;
+  color: var(--ink);
+}
+.toc a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+}
+.article-head .dek {
+  margin: 14px 0 0;
+}
+[data-reading='on'] .side {
+  display: none;
+}
+@media (max-width: 760px) {
+  .side {
+    position: static;
+    max-width: none;
+  }
+}
+/* Phones: tighter chrome so content starts higher. */
+@media (max-width: 760px) {
+  .status {
+    padding-top: 8px;
+  }
+  .site-header {
+    padding: 10px 0 12px;
+  }
+  .home {
+    padding-top: 4px;
+    gap: 16px;
+  }
+  .masthead {
+    margin: 0 0 4px;
+  }
+  .page-head,
+  .article-head {
+    margin-bottom: 24px;
+    padding-top: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .shelf-stack {
+    height: 350px;
+  }
+  .book {
+    height: 320px;
+  }
+  .book-num {
+    font-size: 104px;
+  }
+  .book-title {
+    font-size: 20px;
+  }
+}
+.article-head .meta {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .article-head .dek {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .article-head {
+    margin-bottom: 8px;
+  }
+}
+/* Long posts read at 20 px; the large 22 px size is for short notes. */
+@media (min-width: 761px) {
+  .article-head:not([data-type='note']) ~ .article-grid .prose {
+    font-size: 20px;
+  }
+}
+.prose th,
+.prose td {
+  padding: 8px 12px;
+}

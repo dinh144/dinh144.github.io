@@ -11,7 +11,9 @@ const tags = tagsOf(await getPosts(locale));
 ---
 
 <Layout locale={locale} title={t(locale, 'tags.title')}>
-  <h1>{t(locale, 'tags.title')}</h1>
+  <header class="page-head">
+    <h1>{t(locale, 'tags.title')}</h1>
+  </header>
   <ul class="tags">
     {tags.map((tag) => (
       <li>

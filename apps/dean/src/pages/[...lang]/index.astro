@@ -25,13 +25,14 @@ const tagline = c(locale, 'tagline');
       <Shelf locale={locale} posts={shelf} numbers={numbers} />
       <section class="news" aria-labelledby="news-h">
         <h1 class="masthead">{tagline}</h1>
-        <h2 id="news-h" class="label">{c(locale, 'news')}</h2>
         <ol
-          class="ledger"
+          class="ledger ledger-today"
           data-latest-note={notes[0]?.data.date.toISOString().slice(0, 10)}
           data-today-label={c(locale, 'today')}
           data-today-empty={c(locale, 'today.empty')}
-        >
+        ></ol>
+        <h2 id="news-h" class="label">{c(locale, 'news')}</h2>
+        <ol class="ledger">
           {feed.map((post) => (
             <li>
               <time class="mono" datetime={post.data.date.toISOString()}>

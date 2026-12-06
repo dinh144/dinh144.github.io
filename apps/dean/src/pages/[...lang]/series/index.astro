@@ -11,7 +11,9 @@ const list = await getSeriesList(locale);
 ---
 
 <Layout locale={locale} title={t(locale, 'nav.series')}>
-  <h1>{t(locale, 'nav.series')}</h1>
+  <header class="page-head">
+    <h1>{t(locale, 'nav.series')}</h1>
+  </header>
   {list.length ? (
     <ol class="stream">
       {list.map((series) => (

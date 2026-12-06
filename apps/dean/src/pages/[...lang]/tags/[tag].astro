@@ -11,8 +11,10 @@ const { locale, tag, posts } = Astro.props as { locale: Locale; tag: TagInfo; po
 ---
 
 <Layout locale={locale} title={`#${tag.name}`}>
-  <h1>#{tag.name}</h1>
-  <p class="lede">{t(locale, 'tags.title')} · {posts.length}</p>
+  <header class="page-head">
+    <h1>#{tag.name}</h1>
+    <p>{t(locale, 'tags.title')} · {posts.length}</p>
+  </header>
   <ol class="stream">
     {posts.map((post) => (
       <PostCard post={post} />

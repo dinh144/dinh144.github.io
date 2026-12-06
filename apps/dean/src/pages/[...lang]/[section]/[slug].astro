@@ -17,9 +17,17 @@ const all = await getPosts(locale);
 const { prev, next } = neighbours(all, post);
 const numbers = noteNumbers(all);
 const noteNo = numbers.get(post.slug);
-const week = noteNo
-  ? weeksOf(all.filter((p) => p.data.type === 'note')).find((w) => w.days.some((d) => d.posts.some((p) => p.slug === post.slug)))
-  : undefined;
+// Every entry carries a number within its type (notes, articles, links), oldest first.
+const entryNo =
+  all
+    .filter((p) => p.data.type === data.type)
+    .sort((a, b) => +a.data.date - +b.data.date)
+    .findIndex((p) => p.slug === post.slug) + 1;
+const day0 = Date.UTC(data.date.getUTCFullYear(), data.date.getUTCMonth(), data.date.getUTCDate());
+const week = weeksOf(
+  all.filter((p) => p.data.type === 'note'),
+  data.date,
+).find((w) => +w.start <= day0 && day0 < +w.start + 7 * 86400000);
 const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', timeZone: 'UTC' });
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const other = otherLocale(locale);
@@ -39,20 +47,24 @@ const lang = post.contentLocale;
 >
   <div class="progress" aria-hidden="true"></div>
   <article>
-    <header class={noteNo ? 'article-head is-note' : 'article-head'} lang={lang}>
-      {noteNo && (
-        <p class="hero-num" lang={locale}>
-          <span aria-hidden="true" transition:name={`num-${post.slug}`}>{String(noteNo).padStart(2, '0')}</span>
-          <span class="visually-hidden">{c(locale, 'note.no', { n: noteNo })}</span>
-        </p>
-      )}
+    <header class="article-head is-note" data-type={data.type} lang={lang}>
+      <p class="hero-num" lang={locale}>
+        <span aria-hidden="true" transition:name={`num-${post.slug}`}>
+          {String(entryNo).padStart(2, '0')}
+        </span>
+        <span class="visually-hidden">
+          {noteNo
+            ? c(locale, 'note.no', { n: noteNo })
+            : c(locale, 'entry.no', { type: t(locale, `type.${data.type}`), n: entryNo })}
+        </span>
+      </p>
       <h1>{data.title}</h1>
       {data.description && <p class="dek">{data.description}</p>}
       <p class="meta">
         <span>
           {data.series && series
-          ? `${series.title} · ${t(locale, 'post.part', { n: data.series.part, total: series.parts.length })}`
-          : t(locale, `type.${data.type}`)}
+            ? `${series.title} · ${t(locale, 'post.part', { n: data.series.part, total: series.parts.length })}`
+            : t(locale, `type.${data.type}`)}
         </span>
         <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
         {data.updated && <span>{t(locale, 'post.updated', { date: formatDate(data.updated, locale) })}</span>}
@@ -97,7 +109,7 @@ const lang = post.contentLocale;
         )}
         {data.type === 'link' && data.link && (
           <p>
-            <a class="icon-btn" href={data.link} rel="noopener">
+            <a class="cta" href={data.link} rel="noopener">
               {t(locale, 'post.visitLink')} ↗ {new URL(data.link).hostname}
             </a>
           </p>
@@ -129,42 +141,49 @@ const lang = post.contentLocale;
           />
         )}
       </div>
-      {week && (
-        <aside class="rail" aria-labelledby="rail-h">
-          <h2 id="rail-h" class="label">
-            {c(locale, 'week.this')} · {c(locale, 'week.count', { n: week.written })}
-          </h2>
-          <ol class="strip">
-            {week.days.map((day) => {
-              const here = day.posts.some((p) => p.slug === post.slug);
-              const first = day.posts[0];
-              return (
-                <li class={here ? 'is-here' : first ? 'is-written' : 'is-empty'}>
-                  <span class="mono">{weekday.format(day.date)}</span>
-                  {first ? (
-                    <a href={paths.post(first)} aria-current={here ? 'page' : undefined} lang={first.contentLocale}>
-                      <b>{String(numbers.get(first.slug) ?? '').padStart(2, '0')}</b> {first.data.title}
-                    </a>
-                  ) : (
-                    <span class="mono">{stamp(day.date, locale)} · {c(locale, 'week.empty')}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
-      )}
-      {toc.length > 1 && (
-        <aside class="toc" aria-label={t(locale, 'post.toc')}>
-          <p class="kicker">{t(locale, 'post.toc')}</p>
-          <ol>
-            {toc.map((h) => (
-              <li class={`depth-${h.depth}`}>
-                <a href={`#${h.slug}`}>{h.text}</a>
-              </li>
-            ))}
-          </ol>
-        </aside>
+      {(week || toc.length > 1) && (
+        <div class="side">
+          {week && (
+            <aside class="rail" aria-labelledby="rail-h">
+              <h2 id="rail-h" class="label">
+                {c(locale, 'week.this')} · {c(locale, 'week.count', { n: week.written })}
+              </h2>
+              <ol class="strip">
+                {week.days.map((day) => {
+                  const here = +day.date === day0;
+                  const first = here ? post : day.posts[0];
+                  return (
+                    <li class={here ? 'is-here' : first ? 'is-written' : 'is-empty'}>
+                      <span class="mono">{weekday.format(day.date)}</span>
+                      {first ? (
+                        <a href={paths.post(first)} aria-current={here ? 'page' : undefined} lang={first.contentLocale}>
+                          {numbers.has(first.slug) && <b>{String(numbers.get(first.slug)).padStart(2, '0')}</b>}{' '}
+                          {first.data.title}
+                        </a>
+                      ) : (
+                        <span class="mono">
+                          {stamp(day.date, locale)} · {c(locale, 'week.empty')}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </aside>
+          )}
+          {toc.length > 1 && (
+            <aside class="toc" aria-label={t(locale, 'post.toc')}>
+              <h2 class="label">{t(locale, 'post.toc')}</h2>
+              <ol>
+                {toc.map((h) => (
+                  <li class={`depth-${h.depth}`}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
+        </div>
       )}
     </div>
   </article>
