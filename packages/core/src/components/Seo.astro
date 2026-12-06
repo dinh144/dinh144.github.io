@@ -15,6 +15,8 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   published?: Date;
+  /** Last update of an article, for structured data. */
+  modified?: Date;
   /** Locales this page exists in; defaults to all. */
   available?: Locale[];
   noindex?: boolean;
@@ -27,6 +29,7 @@ const {
   image,
   type = 'website',
   published,
+  modified,
   available = [...LOCALES],
   noindex = false,
 } = Astro.props;
@@ -37,6 +40,23 @@ const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 const imageUrl = image ? new URL(image, site).href : undefined;
 const alternates = available.map((l) => ({ locale: l, href: new URL(switchLocale(pathname, l), site).href }));
 const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE);
+const articleLd =
+  type === 'article' && published
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description: description || undefined,
+        image: imageUrl,
+        datePublished: published.toISOString(),
+        dateModified: (modified ?? published).toISOString(),
+        inLanguage: locale,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        author: { '@type': 'Person', name: SITE.author, url: SITE.github },
+        publisher: { '@type': 'Person', name: SITE.author, url: SITE.github },
+      }
+    : undefined;
 ---
 
 <title>{fullTitle}</title>
@@ -62,4 +82,5 @@ const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE);
 <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
 {published && <meta property="article:published_time" content={published.toISOString()} />}
 {noindex && <meta name="robots" content="noindex" />}
+{articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd).replace(/</g, '\\u003c')} />}
 <meta name="generator" content={Astro.generator} />

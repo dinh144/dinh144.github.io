@@ -139,6 +139,18 @@ export function neighbours(posts: Post[], post: Post): { prev?: Post; next?: Pos
   return { prev: list[index + 1], next: index > 0 ? list[index - 1] : undefined };
 }
 
+/** Up to `limit` other posts sharing the most tags with `post`, newest first on ties. */
+export function related(posts: Post[], post: Post, limit = 3): Post[] {
+  const tags = new Set(post.data.tags.map(slugify));
+  return posts
+    .filter((p) => p.slug !== post.slug)
+    .map((p) => ({ p, shared: p.data.tags.filter((tag) => tags.has(slugify(tag))).length }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared || +b.p.data.date - +a.p.data.date)
+    .slice(0, limit)
+    .map(({ p }) => p);
+}
+
 /** Group posts by calendar month, for timeline-style indexes. */
 export function byMonth(posts: Post[]): { key: string; date: Date; posts: Post[] }[] {
   const groups = new Map<string, { key: string; date: Date; posts: Post[] }>();

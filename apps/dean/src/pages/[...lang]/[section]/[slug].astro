@@ -1,7 +1,7 @@
 ---
 import Giscus from '@blog/core/components/Giscus.astro';
 import { formatDate, otherLocale, t, type Locale } from '@blog/core/i18n';
-import { getPosts, getSeriesFor, neighbours, type Post } from '@blog/core/posts';
+import { getPosts, getSeriesFor, neighbours, related, type Post } from '@blog/core/posts';
 import { paths, postPaths } from '@blog/core/routes';
 import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
@@ -15,6 +15,7 @@ const { Content, headings } = await render(post.entry);
 const series = await getSeriesFor(post);
 const all = await getPosts(locale);
 const { prev, next } = neighbours(all, post);
+const readNext = related(all, post);
 const numbers = noteNumbers(all);
 const noteNo = numbers.get(post.slug);
 // Every entry carries a number within its type (notes, articles, links), oldest first.
@@ -42,11 +43,12 @@ const lang = post.contentLocale;
   image={paths.og(locale, post.slug)}
   type="article"
   published={data.date}
+  modified={data.updated}
   available={post.available}
   reading
 >
   <div class="progress" aria-hidden="true"></div>
-  <article>
+  <article data-copy={t(locale, 'post.copy')} data-copied={t(locale, 'post.copied')}>
     <header class="article-head is-note" data-type={data.type} lang={lang}>
       <p class="hero-num" lang={locale}>
         <span class="hero-tag" aria-hidden="true">
@@ -127,6 +129,22 @@ const lang = post.contentLocale;
             ))}
           </ul>
         )}
+        {readNext.length > 0 && (
+          <nav class="related" aria-labelledby="related-h">
+            <h2 id="related-h" class="label">
+              {t(locale, 'post.related')}
+            </h2>
+            <ul>
+              {readNext.map((p) => (
+                <li>
+                  <a href={paths.post(p)} lang={p.contentLocale}>
+                    {p.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <nav class="pager" aria-label={`${t(locale, 'post.prev')} / ${t(locale, 'post.next')}`}>
           {prev ? <a href={paths.post(prev)}>← {prev.data.title}</a> : <span></span>}
           {next && (
@@ -195,3 +213,28 @@ const lang = post.contentLocale;
     </div>
   </article>
 </Layout>
+
+<script>
+  // Copy button on every code block; labels come from the article's data attributes.
+  document.addEventListener('astro:page-load', () => {
+    const article = document.querySelector<HTMLElement>('article[data-copy]');
+    if (!article) return;
+    const { copy = 'Copy', copied = 'Copied' } = article.dataset;
+    article.querySelectorAll('.prose pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.replaceWith(wrap);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy';
+      button.textContent = copy;
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        button.textContent = copied;
+        setTimeout(() => (button.textContent = copy), 2000);
+      });
+      wrap.append(pre, button);
+    });
+  });
+</script>

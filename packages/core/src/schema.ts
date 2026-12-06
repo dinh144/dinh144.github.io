@@ -19,7 +19,7 @@ export const postSchema = z.object({
     (value) => (value && typeof value === 'object' && (value as { id?: unknown }).id ? value : undefined),
     z.object({ id: z.string(), part: z.coerce.number().int().positive() }).optional(),
   ),
-  tags: z.array(z.string()).default([]),
+  tags: z.preprocess(blankToUndefined, z.array(z.string()).default([])),
   /** Target URL for link posts. */
   link: optionalUrl,
   cover: optionalString,

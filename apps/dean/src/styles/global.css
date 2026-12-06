@@ -309,6 +309,37 @@ p {
   text-decoration: none;
   font-size: 14px;
 }
+.related {
+  margin: 40px 0 0;
+}
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.code-block {
+  position: relative;
+}
+.code-block .copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 12px var(--mono);
+  cursor: pointer;
+}
 .pager {
   display: flex;
   flex-wrap: wrap;
