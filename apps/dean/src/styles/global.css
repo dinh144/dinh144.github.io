@@ -1531,6 +1531,16 @@ a {
 .tally {
   padding-top: 24px;
 }
+.desk {
+  max-width: 420px;
+  margin: 0 0 24px auto;
+  color: var(--ink);
+}
+.desk svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .tally dl,
 .colophon dl {
   margin: 0;

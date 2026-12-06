@@ -5,6 +5,7 @@ import { localePaths } from '@blog/core/routes';
 import { SITE } from '@blog/core/site';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import desk from '../../assets/desk.svg?raw';
 import { c, stamp } from '../../lib/copy';
 
 export const getStaticPaths = () => localePaths();
@@ -33,6 +34,8 @@ const swatches = [
       <div class="prose">{Content && <Content />}</div>
     </article>
     <section class="tally" aria-labelledby="tally-h">
+      {/* Desk scene: drawn by Codex image_gen, traced with potrace (ink = currentColor, sun = --red), svgo. */}
+      <div class="desk" aria-hidden="true" set:html={desk} />
       <h2 id="tally-h" class="label">{c(locale, 'about.numbers')}</h2>
       <dl>
         {numbers.map(({ n, label }) => (
