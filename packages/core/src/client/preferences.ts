@@ -1,20 +1,23 @@
 /**
- * Reader preferences, stored per browser: colour theme, reading mode, sound.
+ * Reader preferences, stored per browser: colour theme, reading mode, sound, pointer companion.
  * Everything is reflected as data attributes on <html> so themes can style and gate effects:
  *   data-theme="light|dark"   resolved theme
  *   data-reading="on|off"     reading mode (effects off on article pages)
  *   data-sound="on|off"       interaction sounds
  *   data-motion="full|reduce" reduce when the OS asks for it or reading mode is on
+ *   data-cursor="bot|ring"     what follows the mouse: the logo bot, or a vermilion dot/ring (mouse-follower)
  */
 export type ThemePref = 'light' | 'dark' | 'system';
+export type CursorPref = 'bot' | 'ring';
 export interface Prefs {
   theme: ThemePref;
   reading: boolean;
   sound: boolean;
+  cursor: CursorPref;
 }
 
 const KEY = 'blog:prefs';
-const DEFAULTS: Prefs = { theme: 'system', reading: false, sound: false };
+const DEFAULTS: Prefs = { theme: 'system', reading: false, sound: false, cursor: 'bot' };
 
 export function readPrefs(): Prefs {
   try {
@@ -47,6 +50,7 @@ export function applyPrefs(prefs: Prefs = readPrefs()) {
   root.dataset.theme = resolvedTheme(prefs);
   root.dataset.reading = prefs.reading ? 'on' : 'off';
   root.dataset.sound = prefs.sound ? 'on' : 'off';
+  root.dataset.cursor = prefs.cursor;
   root.dataset.motion = prefersReducedMotion() || prefs.reading ? 'reduce' : 'full';
 }
 
@@ -59,6 +63,15 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
 
 export function togglePref(key: 'reading' | 'sound') {
   setPref(key, !readPrefs()[key]);
+}
+
+export function toggleCursor() {
+  setPref('cursor', readPrefs().cursor === 'bot' ? 'ring' : 'bot');
+}
+
+/** True on a device with a real mouse (hover + fine pointer): the only place a cursor companion runs. */
+export function finePointer(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(any-hover: hover) and (pointer: fine)').matches;
 }
 
 export function toggleTheme() {

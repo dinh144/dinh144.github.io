@@ -11,10 +11,14 @@
  * Other code can set a state:
  *   document.dispatchEvent(new CustomEvent('dean:state', { detail: { state: 'alert', once: true } }))
  * `once` plays an action one time, then returns to the base state.
+ *
+ * Pointer companion (data-cursor="bot", a fine pointer, motion allowed): when the pointer leaves the header the bot
+ * flies out of the logo and trails the native cursor in a fixed, aria-hidden copy; it flies home when the pointer
+ * returns to the header, leaves the window, or the bot falls asleep. The mark is hidden while the copy is out.
  */
 import type { AvatarDefinition } from '../brand/vendor/open-bot-avatar/src/index.ts';
 import type { DeanState } from '../brand/deanframe';
-import { motionAllowed } from './preferences';
+import { finePointer, motionAllowed } from './preferences';
 import { blip } from './sound';
 
 type Engine = typeof import('../brand/deanframe');
@@ -24,6 +28,8 @@ const SLEEPY_MS = 4_000;
 const FRAME_MS = 1000 / 30;
 /** Pointer distance (px) that turns the eyes fully to one side. */
 const GAZE_RANGE = 360;
+/** Where the companion sits relative to the pointer (px), and how fast it closes the gap per frame. */
+const TRAIL = { x: 6, y: 10, ease: 0.14 };
 
 let engine: Engine | undefined;
 let definition: AvatarDefinition | undefined;
@@ -41,6 +47,11 @@ let since = performance.now();
 let onceUntil = 0;
 let lastInput = performance.now();
 let navigating = false;
+
+let follower: HTMLElement | null = null;
+let out = false;
+const pos = { x: 0, y: 0 };
+const pointer = { x: 0, y: 0, known: false };
 
 const gaze = { x: 0, y: 0 };
 const target = { x: 0, y: 0 };
@@ -88,8 +99,9 @@ function size(): number {
 }
 
 function draw(state: DeanState, time: number, still: boolean) {
-  if (!engine || !definition || !mark) return;
-  mark.innerHTML = engine.deanSvg({
+  const stage = out ? follower : mark;
+  if (!engine || !definition || !stage) return;
+  stage.innerHTML = engine.deanSvg({
     definition,
     state,
     time,
@@ -120,9 +132,63 @@ function drawStill() {
   draw(state, 0, true);
 }
 
+/** The bot should be out with the pointer: companion mode on, real mouse, pointer in the page below the header. */
+function wantOut(): boolean {
+  if (!el || !pointer.known || current === 'asleep' || !motionAllowed()) return false;
+  if (document.documentElement.dataset.cursor !== 'bot' || !finePointer()) return false;
+  const header = el.closest('header') ?? el;
+  return pointer.y > header.getBoundingClientRect().bottom;
+}
+
+function ensureFollower(): HTMLElement {
+  if (!follower?.isConnected) {
+    follower = document.createElement('div');
+    follower.className = 'dean-follower';
+    follower.setAttribute('aria-hidden', 'true');
+    follower.style.cssText =
+      'position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform;display:none';
+    document.body.append(follower);
+  }
+  return follower;
+}
+
+/** Send the bot back into the logo at once (motion off, page change). */
+function goHome() {
+  out = false;
+  if (follower) follower.style.display = 'none';
+  if (mark) mark.style.visibility = '';
+}
+
+/** Move the companion one step toward the pointer, or home; swap back to the logo once it has landed. */
+function trail() {
+  if (!mark) return;
+  const home = mark.getBoundingClientRect();
+  const away = wantOut();
+  if (!out && !away) return;
+  if (!out) {
+    out = true;
+    pos.x = home.left;
+    pos.y = home.top;
+    const f = ensureFollower();
+    f.style.width = f.style.height = `${size()}px`;
+    f.style.display = 'block';
+    mark.style.visibility = 'hidden';
+  }
+  const tx = away ? pointer.x + TRAIL.x : home.left,
+    ty = away ? pointer.y + TRAIL.y : home.top;
+  pos.x += (tx - pos.x) * TRAIL.ease;
+  pos.y += (ty - pos.y) * TRAIL.ease;
+  if (!away && Math.hypot(tx - pos.x, ty - pos.y) < 1) {
+    goHome();
+    return;
+  }
+  follower!.style.transform = `translate(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px)`;
+}
+
 function frame(now: number) {
   raf = 0;
   if (!el || !el.isConnected) return;
+  trail();
   if (onceUntil && now >= onceUntil) set(base);
   if (current === base && now - lastInput > IDLE_MS) set('sleepy');
   else if (current === 'sleepy' && now - since > SLEEPY_MS) set('asleep');
@@ -136,7 +202,7 @@ function frame(now: number) {
 }
 
 function running(): boolean {
-  return Boolean(engine && el && visible && !document.hidden && motionAllowed());
+  return Boolean(engine && el && (visible || out || wantOut()) && !document.hidden && motionAllowed());
 }
 
 function schedule() {
@@ -153,6 +219,7 @@ function refresh() {
   if (!engine || !el) return;
   if (!motionAllowed()) {
     stop();
+    goHome();
     drawStill();
     return;
   }
@@ -164,13 +231,15 @@ function onInput(event: Event) {
   lastInput = performance.now();
   if (event.type === 'pointermove' && el) {
     const p = event as PointerEvent;
-    const r = el.getBoundingClientRect();
+    if (p.pointerType === 'mouse') Object.assign(pointer, { x: p.clientX, y: p.clientY, known: true });
+    const r = (out && follower ? follower : el).getBoundingClientRect();
     const cx = r.left + r.width / 2,
       cy = r.top + r.height / 2;
     target.x = Math.max(-1, Math.min(1, (p.clientX - cx) / GAZE_RANGE));
     target.y = Math.max(-1, Math.min(1, (p.clientY - cy) / GAZE_RANGE));
   }
   if (current === 'sleepy' || current === 'asleep') set('wake', true);
+  schedule(); // the loop may be parked (logo off screen) while the companion should come out
 }
 
 function onClick() {
@@ -181,6 +250,7 @@ function onClick() {
 function bind() {
   observer?.disconnect();
   el?.removeEventListener('click', onClick);
+  goHome();
   el = document.querySelector<HTMLElement>('[data-dean]');
   if (!el) return;
   mark = el.querySelector<HTMLElement>('.dean-logo__mark');
@@ -210,6 +280,8 @@ export function initDeanLogo() {
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'])
     window.addEventListener(type, onInput, opts);
   document.addEventListener('prefs:change', refresh);
+  // the pointer left the window: fly home
+  document.documentElement.addEventListener('pointerleave', () => (pointer.known = false));
   document.addEventListener('visibilitychange', refresh);
   document.addEventListener('astro:before-preparation', () => {
     navigating = true;

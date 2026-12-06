@@ -1942,6 +1942,51 @@ html::view-transition-new(*.num) {
   }
 }
 /* Theme toggle shows the current mode: moon on paper, sun on ink. */
+/* Pointer companion switch: only with a mouse and motion; the small glyph shows the current mode */
+.cursor-btn {
+  display: none;
+}
+@media (any-hover: hover) and (pointer: fine) {
+  [data-motion='full'] .cursor-btn {
+    display: inline-flex;
+  }
+}
+[data-cursor='ring'] .i-bot,
+[data-cursor='bot'] .i-ring,
+:root:not([data-cursor]) .i-ring {
+  display: none;
+}
+/* mouse-follower dot (ring mode): vermilion, opens into a ring over links (base rules from its own CSS) */
+.mf-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 250;
+  pointer-events: none;
+  contain: layout style size;
+  color: var(--red);
+  transition: opacity 0.3s;
+}
+.mf-cursor::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0.2);
+  transition: transform 0.25s ease-in-out;
+}
+.mf-cursor.-pointer::before {
+  transform: scale(0.75);
+  background: transparent;
+  border: 2px solid currentColor;
+}
+.mf-cursor.-hidden::before {
+  transform: scale(0);
+}
 .i-sun {
   display: none;
 }

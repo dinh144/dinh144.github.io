@@ -126,10 +126,12 @@ const nav = [
     </div>
     <Analytics locale={locale} />
     <script>
+      import { initCursorRing } from '@blog/core/client/cursor-ring';
       import { applyPrefs, watchSystemPrefs } from '@blog/core/client/preferences';
       // ClientRouter swaps <html> attributes on navigation; re-apply the stored preferences.
       document.addEventListener('astro:after-swap', () => applyPrefs());
       watchSystemPrefs();
+      initCursorRing();
 
       // Status-bar clock in Ho Chi Minh City time; text only, so it also runs with reduced motion.
       const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });

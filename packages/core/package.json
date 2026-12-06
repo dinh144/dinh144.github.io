@@ -19,6 +19,7 @@
     "./client/preferences": "./src/client/preferences.ts",
     "./client/sound": "./src/client/sound.ts",
     "./client/dean-logo": "./src/client/dean-logo.ts",
+    "./client/cursor-ring": "./src/client/cursor-ring.ts",
     "./components/*": "./src/components/*"
   },
   "dependencies": {
@@ -27,7 +28,9 @@
     "@fontsource/hanken-grotesk": "5.3.0",
     "@resvg/resvg-js": "2.6.2",
     "d3-contour": "4.0.3",
+    "gsap": "3.15.1",
     "katex": "0.19.1",
+    "mouse-follower": "1.2.1",
     "rehype-callouts": "2.2.0",
     "rehype-image-caption": "2.1.16",
     "rehype-katex": "7.0.1",
