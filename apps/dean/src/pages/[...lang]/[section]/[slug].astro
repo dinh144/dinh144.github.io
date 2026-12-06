@@ -50,7 +50,7 @@ const lang = post.contentLocale;
     <header class="article-head is-note" data-type={data.type} lang={lang}>
       <p class="hero-num" lang={locale}>
         <span class="hero-tag" aria-hidden="true">
-          {t(locale, `type.${data.type}`)} · N°
+          {t(locale, `type.${data.type}`)} · N°{String(entryNo).padStart(3, '0')}
         </span>
         <span aria-hidden="true" transition:name={`num-${post.slug}`}>
           {String(entryNo).padStart(2, '0')}

@@ -5,7 +5,7 @@ import { localePaths, paths } from '@blog/core/routes';
 import { SITE } from '@blog/core/site';
 import Shelf from '../../components/Shelf.astro';
 import Layout from '../../layouts/Layout.astro';
-import { c, noteNumbers, stamp } from '../../lib/copy';
+import { c, noteNumbers, stamp, weeksOf } from '../../lib/copy';
 
 export const getStaticPaths = () => localePaths();
 
@@ -17,6 +17,9 @@ const numbers = noteNumbers(posts);
 const shelf = (notes.length ? notes : posts).slice(0, 5);
 const feed = posts.slice(0, 10);
 const tagline = c(locale, 'tagline');
+// This week's seven days at build time; the client marks today and the days after it.
+const week = weeksOf(notes, new Date())[0];
+const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'narrow', timeZone: 'UTC' });
 ---
 
 <Layout locale={locale} title={SITE.name} description={tagline}>
@@ -34,6 +37,21 @@ const tagline = c(locale, 'tagline');
           data-today-label={c(locale, 'today')}
           data-today-empty={c(locale, 'today.empty')}
         ></ol>
+        {week && (
+          <a class="weekbar" href={paths.section(locale, 'notes')}>
+            <span class="label">
+              {c(locale, 'week.now')} · {c(locale, 'week.count', { n: week.written })}
+            </span>
+            <ol aria-hidden="true">
+              {week.days.map((day) => (
+                <li class={day.posts.length ? 'is-written' : undefined} data-date={day.date.toISOString().slice(0, 10)}>
+                  <span>{weekday.format(day.date)}</span>
+                  <b>{String(day.date.getUTCDate()).padStart(2, '0')}</b>
+                </li>
+              ))}
+            </ol>
+          </a>
+        )}
         <h2 id="news-h" class="label">
           {c(locale, 'news')}
         </h2>
@@ -86,4 +104,11 @@ const tagline = c(locale, 'tagline');
     ledger.prepend(row);
   }
   document.addEventListener('astro:page-load', today);
+  document.addEventListener('astro:page-load', () => {
+    const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    document.querySelectorAll<HTMLElement>('.weekbar [data-date]').forEach((day) => {
+      day.classList.toggle('is-today', day.dataset.date === now);
+      day.classList.toggle('is-future', (day.dataset.date ?? '') > now);
+    });
+  });
 </script>

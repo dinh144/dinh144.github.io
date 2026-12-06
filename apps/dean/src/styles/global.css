@@ -1721,3 +1721,81 @@ html::view-transition-new(*.num) {
     display: none;
   }
 }
+/* Theme toggle shows the current mode: moon on paper, sun on ink. */
+.i-sun {
+  display: none;
+}
+[data-theme='dark'] .i-sun {
+  display: inline;
+}
+[data-theme='dark'] .i-moon {
+  display: none;
+}
+/* Home: this week as seven squares, written days in ink, today dashed orange. */
+.weekbar {
+  display: block;
+  margin: 0 0 28px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.weekbar ol {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.weekbar li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 8px 8px 6px;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.weekbar li b {
+  font: 800 18px var(--font);
+  color: var(--ink);
+}
+.weekbar li.is-written {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--bg);
+}
+.weekbar li.is-written b {
+  color: var(--bg);
+}
+.weekbar li.is-today {
+  border: 2px dashed var(--orange);
+}
+.weekbar li.is-future {
+  opacity: 0.45;
+}
+.weekbar:hover .label {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+}
+@media (max-width: 760px) {
+  .home .weekbar {
+    order: -1;
+    margin-bottom: 20px;
+  }
+  .weekbar li {
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 2px;
+  }
+}
+@media (max-width: 760px) {
+  .home .weekbar {
+    width: 100%;
+  }
+  /* Phones keep the two status chips about the habit; the clock goes. */
+  .status li:first-child {
+    display: none;
+  }
+}
