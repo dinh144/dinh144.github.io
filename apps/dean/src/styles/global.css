@@ -1900,3 +1900,23 @@ html::view-transition-new(*.num) {
   padding-right: 0.04em;
   font-size: clamp(80px, 12vw, 168px);
 }
+/* Light code blocks sit on the card tone instead of pure white. */
+:root:not([data-theme='dark']) .astro-code {
+  background-color: var(--card);
+  border: 1px solid var(--rule);
+}
+:root:not([data-theme='dark']) .astro-code span {
+  background-color: transparent;
+}
+.notice {
+  border: 0;
+  border-left: 3px solid var(--orange);
+  border-radius: 0 8px 8px 0;
+  color: var(--ink);
+}
+/* Empty days stay short; only written days grow. */
+@media (min-width: 761px) {
+  #main .board {
+    align-items: start;
+  }
+}
