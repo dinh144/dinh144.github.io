@@ -44,7 +44,7 @@ const COPY = {
   },
   en: {
     skip: 'Skip to content',
-    tagline: 'A daily ledger on programming, machine learning and learning English.',
+    tagline: 'A daily ledger of programming, machine learning and English study.',
     mainNav: 'Main',
     status: 'Site status',
     'status.clock': 'Ho Chi Minh City time',

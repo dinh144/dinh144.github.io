@@ -40,7 +40,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.55 var(--font);
-  background-image: radial-gradient(rgb(127 127 127 / 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(127 127 127 / 0.06) 1px, transparent 1px);
   background-size: 3px 3px;
 }
 a {
@@ -495,7 +495,7 @@ p {
   box-shadow:
     20px 30px 50px -22px rgb(0 0 0 / 0.55),
     inset 0 0 0 1px rgb(0 0 0 / 0.06);
-  background-image: radial-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(0 0 0 / 0.03) 1px, transparent 1px);
   background-size: 3px 3px;
 }
 .book[aria-hidden='true'] > * {
@@ -1418,10 +1418,10 @@ a {
   view-transition-class: num;
 }
 html::view-transition-old(root) {
-  animation: 140ms ease-out both vt-out !important;
+  animation: 80ms ease-in both vt-out !important;
 }
 html::view-transition-new(root) {
-  animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms both vt-in !important;
+  animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both vt-in !important;
 }
 html::view-transition-group(status),
 html::view-transition-group(site-header),
@@ -1643,4 +1643,81 @@ html::view-transition-group(*.num) {
 .prose th,
 .prose td {
   padding: 8px 12px;
+}
+
+/* ---------- Round 8 ---------- */
+/* The giant number says what it counts. */
+.hero-num {
+  display: flex;
+  flex-direction: column;
+}
+.hero-tag {
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px 6px;
+}
+.strip-type {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+  margin-right: 4px;
+}
+/* The old number leaves at once, so it never overprints the title. */
+html::view-transition-old(*.num) {
+  animation: 90ms ease-out both vt-out;
+}
+html::view-transition-new(*.num) {
+  animation: none;
+}
+/* One accent on the home headline. */
+.masthead .stop {
+  color: var(--orange);
+}
+/* Rules run the full width of the page. */
+.recent,
+.recent .ledger {
+  max-width: none;
+}
+.about {
+  border-top: 2px solid var(--ink);
+  margin-top: 8px;
+  padding-top: 20px;
+}
+.about .article-head {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.tally {
+  padding-top: 0;
+}
+@media (max-width: 760px) {
+  .home .masthead,
+  .home .ledger,
+  .home .ledger-today {
+    max-width: none;
+    width: 100%;
+  }
+}
+/* A week with no notes at all stays one short band. */
+.board:not(:has(.cell:not(.is-empty))) .cell {
+  min-height: 56px;
+}
+/* Phones: the week strip (written days only) comes before the text; the contents list after it. */
+@media (max-width: 760px) {
+  .side {
+    display: contents;
+  }
+  .side .rail {
+    order: -1;
+    width: 100%;
+  }
+  .side .toc {
+    order: 1;
+    width: 100%;
+  }
+  .side .strip .is-empty {
+    display: none;
+  }
 }

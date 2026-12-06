@@ -49,6 +49,9 @@ const lang = post.contentLocale;
   <article>
     <header class="article-head is-note" data-type={data.type} lang={lang}>
       <p class="hero-num" lang={locale}>
+        <span class="hero-tag" aria-hidden="true">
+          {t(locale, `type.${data.type}`)} · N°
+        </span>
         <span aria-hidden="true" transition:name={`num-${post.slug}`}>
           {String(entryNo).padStart(2, '0')}
         </span>
@@ -157,7 +160,11 @@ const lang = post.contentLocale;
                       <span class="mono">{weekday.format(day.date)}</span>
                       {first ? (
                         <a href={paths.post(first)} aria-current={here ? 'page' : undefined} lang={first.contentLocale}>
-                          {numbers.has(first.slug) && <b>{String(numbers.get(first.slug)).padStart(2, '0')}</b>}{' '}
+                          {numbers.has(first.slug) ? (
+                            <b>{String(numbers.get(first.slug)).padStart(2, '0')}</b>
+                          ) : (
+                            <span class="strip-type">{t(locale, `type.${first.data.type}`)}</span>
+                          )}{' '}
                           {first.data.title}
                         </a>
                       ) : (
