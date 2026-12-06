@@ -58,7 +58,7 @@ collections:
         collapsed: true
         i18n: duplicate
         fields:
-          - { name: id, label: Chuỗi, widget: relation, collection: series, value_field: '{{slug}}', search_fields: [vi.title], display_fields: [vi.title], required: false }
+          - { name: id, label: Chuỗi, widget: relation, collection: series, value_field: '{{slug}}', search_fields: [title], display_fields: [title], required: false }
           - { name: part, label: Phần số, widget: number, value_type: int, min: 1, required: false }
       - { name: tags, label: Chủ đề, widget: list, required: false, i18n: duplicate }
       - { name: link, label: Đường link (bài liên kết), widget: string, required: false, i18n: duplicate }
@@ -97,7 +97,7 @@ collections:
       structure: single_file
     slug: '{{slug}}'
     identifier_field: title
-    summary: '{{vi.title}}'
+    summary: '{{title}}'
     fields:
       - { name: title, label: Tên chuỗi, widget: string, i18n: true }
       - { name: description, label: Mô tả, widget: text, required: false, i18n: true }
