@@ -1,7 +1,7 @@
 /**
  * dean logo frame: Open Bot Avatar's projected frame + our eye layer, body pose and decor, as SVG.
  *
- * The character is the library's own gallery Cloud (dean.json, unchanged) in the library's default orange.
+ * The character is our own "Think-Node" bot (dean.json): a lopsided vermilion cloud with a floating ink thought orb.
  * open-bot-avatar (MIT, Dominik Scholz, vendored unmodified) gives the volume, breathing, wander, blinks and eye
  * placement. On top of it: the expression and action catalogue from the surveyed avatar libraries (ideas only,
  * written from scratch, no constants copied). Glasses and an outline exist as options but are off by default.
@@ -9,12 +9,13 @@
 import { avatarFrame } from './vendor/open-bot-avatar/src/index.ts';
 import type { AvatarDefinition, AvatarMotion } from './vendor/open-bot-avatar/src/index.ts';
 
-export const INK = '#1A1A1A';
-export const PAPER = '#EDEDED';
-export const RED = '#FF4949';
+export const INK = '#1E1E1E';
+export const PAPER = '#E8E8E7';
 export const WHITE = '#FFFFFF';
-/** Open Bot Avatar's own default body colour; the logo uses it unchanged. */
-export const ORANGE = '#FF6A1A';
+/** The blog's vermilion: body colour and the notify dot. */
+export const RED = '#D13B19';
+/** The thought orb off the cloud's right shoulder (dean.json coordinates); drawn here because it has its own colour. */
+export const ORB = { x: 80, y: 25, r: 6.5 };
 
 export type DeanTheme = 'light' | 'dark';
 type EyeShape = 'pill' | 'round' | 'arcUp' | 'arcDown' | 'slit' | 'chevL' | 'chevR' | 'heart' | 'x' | 'dot' | 'play';
@@ -356,7 +357,7 @@ export interface DeanFrameInput {
   title?: string;
   /** Glasses frame colour; no glasses unless set. */
   glassesColor?: string;
-  /** Body fill; default the library's orange ORANGE. */
+  /** Body fill; default the blog's vermilion RED. */
   bodyColor?: string;
   /** Pupils and eye marks; default INK. */
   eyeColor?: string;
@@ -512,8 +513,8 @@ function decor(kind: Decor, t: number, red: string): string {
 
 export function deanSvg(input: DeanFrameInput): string {
   const { definition: def, state = 'idle', time = 0, theme = 'light', still = false, size, title } = input;
-  // the logo is the same on light and dark pages: the library's orange body and ink eyes; no glasses, no outline
-  const body = input.bodyColor ?? ORANGE;
+  // the body and eyes are the same on light and dark pages: vermilion body, ink eyes; no glasses, no outline
+  const body = input.bodyColor ?? RED;
   const ink = input.eyeColor ?? INK;
   const glassC = input.glassesColor;
   const outlineC = input.outline;
@@ -565,7 +566,8 @@ export function deanSvg(input: DeanFrameInput): string {
     still && !action
       ? `rotate(${n(roll)} 50 90)`
       : `translate(${n(50 + dx)} ${n(90 + lift + dy)}) rotate(${n(roll)}) scale(${n(sx)} ${n(sy)}) translate(-50 -90)`;
-  const deco = [...(ex.decor ?? []), ...(beat.decor ?? [])].map((d) => decor(d, still ? 0 : time, decoC)).join('');
+  const decos = [...(ex.decor ?? []), ...(beat.decor ?? [])];
+  const deco = decos.map((d) => decor(d, still ? 0 : time, decoC)).join('');
   const fx = beat.fx ?? {};
   const ring = (k: number, isFront: boolean) =>
     [0, 1]
@@ -607,24 +609,32 @@ export function deanSvg(input: DeanFrameInput): string {
     }).join(' ');
     hexClip = `<clipPath id="dhex"><polygon points="${pts}"/></clipPath>`;
   }
+  // the thought orb floats, blinks while thinking and sinks onto the shoulder when sleepy or asleep;
+  // it gives way to the other top-right marks (!, ?, sparkle...), which stand in for the thought
+  const tt = still ? 0 : time * (ex.slow ?? 1);
+  const thinking = ex.motion === 'thinking' || state === 'thinking';
+  const sink = beat.expr === 'asleep' ? 9 : beat.expr === 'sleepy' ? 5 : 0;
+  const blink = thinking && !still ? 0.4 + 0.6 * (0.5 + 0.5 * Math.cos(tt * 7.85)) : 1;
+  const orbSvg = decos.some((d) => d !== 'zz' && d !== 'dots') ? '' : `<circle cx="${ORB.x}" cy="${n(ORB.y + sink + 1.6 * Math.sin(tt * 1.7))}" r="${n(ORB.r * (sink ? 0.8 : 1))}" fill="${decoC}" opacity="${n(blink)}"/>`;
   const dims = size ? ` width="${size}" height="${size}"` : '';
   const label = title ? `<title>${title}</title>` : '';
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"${dims} role="img">${label}<defs>${defs}${hexClip}</defs>${back}` +
-    `<g transform="${pose}"${hexClip ? ' clip-path="url(#dhex)"' : ''}><g transform="${mat(f.root)}">${out}</g></g>${front}${deco}</svg>`
+    `<g transform="${pose}"${hexClip ? ' clip-path="url(#dhex)"' : ''}><g transform="${mat(f.root)}">${out}</g>${orbSvg}</g>${front}${deco}</svg>`
   );
 }
 
-/** Small favicon: the cloud silhouette in the logo orange with two thick pill eyes. */
+/** Small favicon: a vermilion rounded square holding the bot in white, with thick ink eyes and the ink orb. */
 export function deanFavicon(def: AvatarDefinition, _theme: DeanTheme = 'light'): string {
   const { x, y, spacing } = def.eyes;
-  const w = 7,
-    h = 17;
+  const w = 8,
+    h = 18;
   const pill = (cx: number) => `<rect x="${n(cx - w / 2)}" y="${n(y - h / 2)}" width="${w}" height="${h}" rx="${w / 2}" fill="${INK}"/>`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 20 88 60"><path d="${def.body.path}" fill="${ORANGE}"/>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${RED}"/>` +
+    `<g transform="translate(50 51) scale(1.06) translate(-49 -50)"><path d="${def.body.path}" fill="${WHITE}"/>` +
     pill(x - spacing / 2) +
     pill(x + spacing / 2) +
-    `</svg>`
+    `<circle cx="${ORB.x}" cy="${ORB.y}" r="${ORB.r + 2}" fill="${INK}"/></g></svg>`
   );
 }
