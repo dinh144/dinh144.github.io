@@ -21,7 +21,7 @@ function walk(node: Node, fn: (n: Node) => void) {
   node.children?.forEach((child) => walk(child, fn));
 }
 
-function localeOf(file: { path?: string; history?: string[] }): string | undefined {
+export function localeOf(file: { path?: string; history?: string[] }): string | undefined {
   const path = file.path ?? file.history?.[0] ?? '';
   return path.match(/\/(?:posts|pages)\/(vi|en)\//)?.[1];
 }

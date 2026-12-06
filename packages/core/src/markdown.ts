@@ -4,6 +4,7 @@ import rehypeImageCaption from 'rehype-image-caption';
 import rehypeKatex from 'rehype-katex';
 import remarkLinkCard from 'remark-link-card-plus';
 import remarkMath from 'remark-math';
+import { rehypeCalloutsI18n } from './rehype-callouts-i18n';
 import { rehypeFootnotesI18n } from './rehype-footnotes-i18n';
 import { rehypeLinkCardThumbs } from './rehype-link-card-thumbs';
 
@@ -25,6 +26,7 @@ export const markdown = {
       rehypeFootnotesI18n,
       // GitHub alerts and Obsidian callouts (titles, `-`/`+` folds) from notes published with Enveloppe
       [rehypeCallouts, { theme: 'obsidian' }],
+      rehypeCalloutsI18n,
       // an *italic* line right under an image becomes its caption
       [rehypeImageCaption, { wrapImagesWithoutCaptions: false }],
       rehypeLinkCardThumbs,
