@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { pageSchema, postSchema, seriesSchema } from './schema';
+import { pageSchema, postSchema, projectSchema, seriesSchema } from './schema';
 
 /**
  * Every app lives at apps/<name>, and Astro runs from that folder,
@@ -18,6 +18,11 @@ export const collections = {
   series: defineCollection({
     loader: glob({ pattern: '*.{yml,yaml}', base: `${CONTENT}/series` }),
     schema: seriesSchema,
+  }),
+  /** content/projects/<id>.yml */
+  projects: defineCollection({
+    loader: glob({ pattern: '*.{yml,yaml}', base: `${CONTENT}/projects` }),
+    schema: projectSchema,
   }),
   /** content/pages/<locale>/<slug>.md (about, ...) */
   pages: defineCollection({

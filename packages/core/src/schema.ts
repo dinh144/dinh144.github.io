@@ -38,6 +38,23 @@ export const seriesSchema = z.object({
   en: seriesLocale.optional(),
 });
 
+const projectLocale = z.object({ title: z.string(), summary: z.string().default('') });
+
+export const PROJECT_STATUSES = ['live', 'building', 'archived'] as const;
+
+/** content/projects/<id>.yml: one row on the Projects page (no detail page). */
+export const projectSchema = z.object({
+  vi: projectLocale,
+  en: projectLocale.optional(),
+  year: z.coerce.number().int(),
+  status: z.enum(PROJECT_STATUSES).default('live'),
+  /** Lower comes first. */
+  order: z.coerce.number().default(0),
+  stack: z.preprocess(blankToUndefined, z.array(z.string()).default([])),
+  repo: optionalUrl,
+  demo: optionalUrl,
+});
+
 export const pageSchema = z.object({
   title: z.string(),
   description: z.string().default(''),
@@ -45,3 +62,4 @@ export const pageSchema = z.object({
 
 export type PostData = z.infer<typeof postSchema>;
 export type SeriesData = z.infer<typeof seriesSchema>;
+export type ProjectData = z.infer<typeof projectSchema>;

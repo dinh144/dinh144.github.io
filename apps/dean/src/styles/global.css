@@ -197,6 +197,12 @@ p {
   gap: 4px 14px;
   margin: 0;
 }
+/* Project links sit in the mono meta row: pad the hit area to 44 px without moving the row */
+.card .meta a {
+  display: inline-block;
+  padding: 12px 0;
+  margin: -12px 0;
+}
 .kicker {
   font: 12px/1.6 var(--mono);
   text-transform: uppercase;

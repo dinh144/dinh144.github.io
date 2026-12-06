@@ -1,0 +1,12 @@
+vi:
+  title: Blog dean
+  summary: Blog song ngữ này. Astro, một kho nội dung, logo bot tự vẽ với 41 trạng thái, ảnh bìa đường đồng mức tự sinh.
+en:
+  title: The dean blog
+  summary: This bilingual blog. Astro, one content store, a hand-built bot logo with 41 states, generated contour covers.
+year: 2026
+status: live
+order: 1
+stack: [Astro, TypeScript, GitHub Pages]
+repo: https://github.com/dinh144/dinh144.github.io
+demo: https://dinh144.github.io

@@ -1,3 +1,4 @@
+import { getCollection } from 'astro:content';
 import { DEFAULT_LOCALE, LOCALES, langParam, slugify, type Locale } from './i18n';
 import { getPosts, getSeriesList, tagsOf, type Post, type Section } from './posts';
 
@@ -24,6 +25,8 @@ export const paths = {
   tags: (locale: Locale) => href(locale, '/tags/'),
   tag: (locale: Locale, tag: string) => href(locale, `/tags/${slugify(tag)}/`),
   about: (locale: Locale) => href(locale, '/about/'),
+  projects: (locale: Locale) => href(locale, '/projects/'),
+  projectCover: (id: string) => `${BASE}/covers/projects/${id}.svg`,
   search: (locale: Locale) => href(locale, '/search/'),
   rss: (locale: Locale) => href(locale, '/rss.xml'),
   og: (locale: Locale, slug: string) => href(locale, `/og/${slug}.png`),
@@ -53,6 +56,11 @@ export function switchLocale(pathname: string, to: Locale): string {
 }
 
 /* ---------- getStaticPaths helpers (keep theme pages thin) ---------- */
+
+/** One generated cover per project id. */
+export async function projectCoverPaths() {
+  return (await getCollection('projects')).map((p) => ({ params: { id: p.id } }));
+}
 
 /** One generated cover per article slug (covers do not depend on the locale). */
 export async function coverPaths() {

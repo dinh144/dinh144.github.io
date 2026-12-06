@@ -1,0 +1,56 @@
+---
+import { t, type Locale } from '@blog/core/i18n';
+import { getProjects } from '@blog/core/posts';
+import { localePaths, paths } from '@blog/core/routes';
+import Layout from '../../layouts/Layout.astro';
+
+export const getStaticPaths = () => localePaths();
+
+const { locale } = Astro.props as { locale: Locale };
+const list = await getProjects(locale);
+---
+
+<Layout locale={locale} title={t(locale, 'nav.projects')}>
+  <header class="page-head has-count">
+    <h1>{t(locale, 'nav.projects')}</h1>
+    <span class="head-count" aria-hidden="true">{String(list.length).padStart(2, '0')}</span>
+  </header>
+  {list.length ? (
+    <ol class="stream">
+      {list.map((project) => (
+        <li class="card has-thumb" data-status={project.status}>
+          <p class="card-side">
+            <span class="mono">{project.year}</span>
+            <span class="pill-tag">{t(locale, `project.${project.status}`)}</span>
+          </p>
+          <div class="card-main">
+            <h2>
+              {project.demo || project.repo ? (
+                <a href={project.demo ?? project.repo}>{project.title}</a>
+              ) : (
+                project.title
+              )}
+            </h2>
+            {project.summary && <p>{project.summary}</p>}
+            <p class="meta">
+              {project.stack.length > 0 && <span>{project.stack.join(' · ')}</span>}
+              {project.repo && <a href={project.repo}>{t(locale, 'project.repo')}</a>}
+              {project.demo && <a href={project.demo}>{t(locale, 'project.demo')}</a>}
+            </p>
+          </div>
+          <img
+            class="card-thumb"
+            src={`${paths.projectCover(project.id)}#thumb`}
+            alt=""
+            width="168"
+            height="88"
+            loading="lazy"
+            decoding="async"
+          />
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p>{t(locale, 'project.empty')}</p>
+  )}
+</Layout>

@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { DEFAULT_LOCALE, slugify, type Locale } from './i18n';
-import type { PostType } from './schema';
+import type { PostType, ProjectData } from './schema';
 
 export type Section = 'posts' | 'notes' | 'links';
 
@@ -106,6 +106,27 @@ export async function getSeriesList(locale: Locale): Promise<SeriesInfo[]> {
     })
     .filter((series) => series.parts.length > 0)
     .sort((a, b) => b.latest.getTime() - a.latest.getTime());
+}
+
+export interface ProjectInfo {
+  id: string;
+  title: string;
+  summary: string;
+  year: number;
+  status: ProjectData['status'];
+  stack: string[];
+  repo?: string;
+  demo?: string;
+}
+
+/** Projects in their `order`, text in the locale (Vietnamese when the English text is missing). */
+export async function getProjects(locale: Locale): Promise<ProjectInfo[]> {
+  return (await getCollection('projects'))
+    .sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year)
+    .map(({ id, data }) => {
+      const text = data[locale] ?? data.vi;
+      return { id, title: text.title, summary: text.summary, year: data.year, status: data.status, stack: data.stack, repo: data.repo, demo: data.demo };
+    });
 }
 
 export async function getSeriesFor(post: Post): Promise<SeriesInfo | undefined> {

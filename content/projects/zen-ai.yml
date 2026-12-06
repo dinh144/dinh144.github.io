@@ -1,0 +1,10 @@
+vi:
+  title: zen ai
+  summary: Mực trên giấy cho mọi thứ muốn giữ lại. Dán link, thả ảnh, viết một dòng; AI gắn thẻ, đọc chữ trong ảnh và tìm theo nghĩa. Có web, API và vỏ Android.
+en:
+  title: zen ai
+  summary: Ink on paper for everything you want to keep. Paste a link, drop an image, write a line; AI tags it, reads text in images and searches by meaning. Web, API and an Android shell.
+year: 2026
+status: building
+order: 2
+stack: [Next.js, Postgres + pgvector, Gemini, Android]
