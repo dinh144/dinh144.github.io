@@ -8,7 +8,7 @@ import type { APIContext } from 'astro';
 export const getStaticPaths = () => ogPaths();
 
 // Each theme passes its own palette here so share images match the theme.
-const COLORS = { bg: '#ffffff', ink: '#16181d', muted: '#5b616b', accent: '#2f4fd8' };
+const COLORS = { bg: '#d6d6d5', ink: '#1e1e1e', muted: '#4f4f4e', accent: '#a52c0f' };
 
 export async function GET(context: APIContext) {
   const { locale, post } = context.props as { locale: Locale; post: Post };

@@ -55,6 +55,7 @@ export async function renderOg(opts: {
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: '72px 80px',
+      boxSizing: 'border-box',
       background: c.bg,
       color: c.ink,
       fontFamily: 'BVP-latin, BVP-vietnamese',

@@ -1,14 +1,15 @@
-/* dean · D2 "Press-room ledger": grey paper and ink, one orange accent (the cloud), a dated ledger. */
+/* dean · D2 "Press-room ledger": grey paper and ink, one vermilion accent (the bot), a dated ledger. */
 :root {
   --paper: #d6d6d5;
   --card: #e6e6e5;
-  --orange: #ff6a1a;
+  --red: #d13b19; /* graphics only (3:1); text uses --red-text */
+  --red-text: #a52c0f;
   --bg: var(--paper);
   --ink: #1e1e1e;
   --muted: #4f4f4e;
   --rule: #b4b4b3;
   --tint: #cacac9;
-  --accent: #1e1e1e;
+  --accent: var(--red-text);
   --measure: 32em;
   --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --serif: 'Newsreader Variable', Georgia, serif;
@@ -24,7 +25,8 @@
   --muted: #a3a3a2;
   --rule: #3a3a3a;
   --tint: #2a2a2a;
-  --accent: var(--orange);
+  --red-text: #ef6a4c;
+  --accent: var(--red-text);
   color-scheme: dark;
 }
 *,
@@ -543,7 +545,7 @@ p {
   transform: rotateY(-4deg) translateY(-6px);
 }
 .book:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--red);
   outline-offset: 4px;
 }
 .book-kicker {
@@ -613,7 +615,7 @@ p {
 }
 .ledger a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
 }
 .more {
@@ -689,7 +691,7 @@ p {
     inset: 0 0 auto;
     height: 3px;
     z-index: 20;
-    background: var(--orange);
+    background: var(--red);
     transform-origin: 0 50%;
     animation: progress linear both;
     animation-timeline: scroll(root);
@@ -855,7 +857,7 @@ p {
   text-decoration: underline;
 }
 .cell-note:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--red);
   outline-offset: 6px;
 }
 .cell-num {
@@ -894,7 +896,7 @@ p {
 
 /* ---------- round 2 (judge fixes) ---------- */
 a {
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--red);
 }
 :where(#main) h1 {
   font-size: clamp(40px, 6vw, 72px);
@@ -985,9 +987,9 @@ a {
   font-size: 18px;
 }
 .shelf-controls .icon-btn:hover {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #1e1e1e;
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
 }
 .count {
   margin-left: 10px;
@@ -1130,17 +1132,17 @@ a {
   height: 8px;
   margin-right: 8px;
   border-radius: 2px;
-  background: var(--orange);
+  background: var(--red);
 }
 .hint {
   font-size: 12px;
   color: var(--ink);
 }
 .ledger .is-today {
-  border-color: var(--orange);
+  border-color: var(--red);
 }
 .cell.is-today {
-  outline: 2px dashed var(--orange);
+  outline: 2px dashed var(--red);
   outline-offset: 3px;
 }
 .cell.is-future .cell-none {
@@ -1199,7 +1201,7 @@ a {
 }
 .strip .is-here a {
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
 }
 /* Reading mode: only the text. */
@@ -1324,7 +1326,7 @@ a {
 }
 .strip .is-here {
   background: var(--tint);
-  box-shadow: inset 3px 0 0 var(--orange);
+  box-shadow: inset 3px 0 0 var(--red);
   padding-left: 10px;
 }
 .strip .is-here a {
@@ -1567,8 +1569,8 @@ html::view-transition-group(*.num) {
   text-decoration: none;
 }
 .cta:hover {
-  background: var(--orange);
-  color: #1e1e1e;
+  background: var(--red);
+  color: #fff;
 }
 /* Every post: the side column holds the week strip and the contents list as ledger rows. */
 .article-grid {
@@ -1604,7 +1606,7 @@ html::view-transition-group(*.num) {
 }
 .toc a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--red);
 }
 .article-head .dek {
   margin: 14px 0 0;
@@ -1703,7 +1705,7 @@ html::view-transition-new(*.num) {
 }
 /* One accent on the home headline. */
 .masthead .stop {
-  color: var(--orange);
+  color: var(--red);
 }
 /* Rules run the full width of the page. */
 .recent,
@@ -1762,7 +1764,7 @@ html::view-transition-new(*.num) {
 [data-theme='dark'] .i-moon {
   display: none;
 }
-/* Home: this week as seven squares, written days in ink, today dashed orange. */
+/* Home: this week as seven squares, written days in ink, today dashed vermilion. */
 .weekbar {
   display: block;
   margin: 0 0 28px;
@@ -1801,14 +1803,14 @@ html::view-transition-new(*.num) {
   color: var(--bg);
 }
 .weekbar li.is-today {
-  border: 2px dashed var(--orange);
+  border: 2px dashed var(--red);
 }
 .weekbar li.is-future {
   opacity: 0.45;
 }
 .weekbar:hover .label {
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--red);
 }
 @media (max-width: 760px) {
   .home .weekbar {
@@ -1932,7 +1934,7 @@ html::view-transition-new(*.num) {
 }
 .notice {
   border: 0;
-  border-left: 3px solid var(--orange);
+  border-left: 3px solid var(--red);
   border-radius: 0 8px 8px 0;
   color: var(--ink);
 }

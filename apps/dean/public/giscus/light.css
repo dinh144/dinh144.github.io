@@ -1,4 +1,4 @@
-/* Giscus theme in the dean palette: the base GitHub theme, then paper, ink and one orange accent. */
+/* Giscus theme in the dean palette: the base GitHub theme, then paper, ink and one vermilion accent. */
 @import url('https://giscus.app/themes/light.css');
 @font-face {
   font-family: 'Hanken Grotesk Variable';
@@ -29,7 +29,7 @@ main {
   --color-neutral-muted: rgb(127 127 127 / 0.15);
   --color-accent-fg: #1e1e1e;
   --color-accent-emphasis: #1e1e1e;
-  --color-accent-muted: #ff6a1a;
+  --color-accent-muted: #d13b19;
   --color-accent-subtle: rgb(255 106 26 / 0.12);
   --color-btn-bg: #e6e6e5;
   --color-btn-border: #b4b4b3;
@@ -48,5 +48,5 @@ main input {
   font-family: inherit;
 }
 main a {
-  text-decoration-color: #ff6a1a;
+  text-decoration-color: #d13b19;
 }
