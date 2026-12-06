@@ -11,8 +11,9 @@ const list = await getSeriesList(locale);
 ---
 
 <Layout locale={locale} title={t(locale, 'nav.series')}>
-  <header class="page-head">
+  <header class="page-head has-count">
     <h1>{t(locale, 'nav.series')}</h1>
+    <span class="head-count" aria-hidden="true">{String(list.length).padStart(2, '0')}</span>
   </header>
   {list.length ? (
     <ol class="stream">

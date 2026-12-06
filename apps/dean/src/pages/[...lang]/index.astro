@@ -19,7 +19,7 @@ const feed = posts.slice(0, 10);
 const tagline = c(locale, 'tagline');
 // This week's seven days at build time; the client marks today and the days after it.
 const week = weeksOf(notes, new Date())[0];
-const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'narrow', timeZone: 'UTC' });
+const weekday = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', timeZone: 'UTC' });
 ---
 
 <Layout locale={locale} title={SITE.name} description={tagline}>

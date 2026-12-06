@@ -1874,3 +1874,29 @@ html::view-transition-new(*.num) {
     row-gap: 2px;
   }
 }
+/* List pages: the entry count sits opposite the title as the page's giant number. */
+.page-head.has-count {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 24px;
+}
+.page-head.has-count > :not(.head-count) {
+  grid-column: 1;
+}
+.head-count {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font: 800 clamp(88px, 14vw, 200px) / 0.8 var(--font);
+  letter-spacing: -0.06em;
+  color: var(--ink);
+}
+.ledger .is-today a {
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
+.head-count {
+  letter-spacing: -0.04em;
+  padding-right: 0.04em;
+  font-size: clamp(80px, 12vw, 168px);
+}
