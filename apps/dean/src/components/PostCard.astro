@@ -16,9 +16,10 @@ const { data } = post;
 const Heading = heading;
 const type = data.series ? `${t(post.locale, 'type.series')} · ${data.series.part}` : t(post.locale, `type.${data.type}`);
 const summary = data.description || (data.type === 'note' ? excerpt(post.entry.body) : '');
+const cover = paths.cover(post);
 ---
 
-<li class="card" data-type={data.type} data-series={data.series?.id}>
+<li class:list={['card', { 'has-thumb': cover }]} data-type={data.type} data-series={data.series?.id}>
   <p class="card-side">
     <time class="mono" datetime={data.date.toISOString()}>
       {stamp(data.date, post.locale)} {data.date.getUTCFullYear()}
@@ -43,4 +44,5 @@ const summary = data.description || (data.type === 'note' ? excerpt(post.entry.b
       {post.fallback && <span lang={post.contentLocale}>{post.contentLocale.toUpperCase()}</span>}
     </p>
   </div>
+  {cover && <img class="card-thumb" src={data.cover ? cover : `${cover}#thumb`} alt="" width="168" height="88" loading="lazy" decoding="async" />}
 </li>

@@ -18,16 +18,16 @@ export const DEFAULT_OG_COLORS: OgColors = { bg: '#F4F1EA', ink: '#22201E', mute
 type FontWeight = 400 | 800;
 let fontsPromise: Promise<{ name: string; data: Buffer; weight: FontWeight; style: 'normal' }[]> | undefined;
 
-/** Be Vietnam Pro, latin + vietnamese subsets (satori reads woff, not woff2). */
+/** Hanken Grotesk (the dean UI font), latin + vietnamese subsets (satori reads woff, not woff2). */
 function loadFonts() {
   fontsPromise ??= Promise.all(
     (['latin', 'vietnamese'] as const).flatMap((subset) =>
       ([400, 800] as const).map(async (weight) => ({
-        name: `BVP-${subset}`,
+        name: `HG-${subset}`,
         weight,
         style: 'normal' as const,
         data: await readFile(
-          requireFrom.resolve(`@fontsource/be-vietnam-pro/files/be-vietnam-pro-${subset}-${weight}-normal.woff`),
+          requireFrom.resolve(`@fontsource/hanken-grotesk/files/hanken-grotesk-${subset}-${weight}-normal.woff`),
         ),
       })),
     ),
@@ -36,13 +36,21 @@ function loadFonts() {
 }
 
 const h = (type: string, style: Record<string, unknown>, children?: unknown) => ({ type, props: { style, children } });
+const img = (svg: string, style: Record<string, unknown>) => ({
+  type: 'img',
+  props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, style },
+});
 
-/** 1200x630 share image: kicker line, big title, site name. */
+/** 1200x630 share image: optional full-bleed art behind a kicker line, big title, and the site name with an optional logo. */
 export async function renderOg(opts: {
   title: string;
   kicker: string;
   site: string;
   colors?: Partial<OgColors>;
+  /** SVG markup drawn edge to edge behind the text (e.g. the post's cover). */
+  art?: string;
+  /** SVG markup shown left of the site name. */
+  logo?: string;
 }): Promise<Buffer> {
   const c = { ...DEFAULT_OG_COLORS, ...opts.colors };
   const size = opts.title.length > 70 ? 56 : opts.title.length > 40 ? 68 : 84;
@@ -58,13 +66,17 @@ export async function renderOg(opts: {
       boxSizing: 'border-box',
       background: c.bg,
       color: c.ink,
-      fontFamily: 'BVP-latin, BVP-vietnamese',
+      fontFamily: 'HG-latin, HG-vietnamese',
     },
     [
+      ...(opts.art ? [img(opts.art, { position: 'absolute', top: 0, left: 0, width: 1200, height: 630 })] : []),
       h('div', { display: 'flex', fontSize: 30, color: c.accent, letterSpacing: 1 }, opts.kicker),
       h('div', { display: 'flex', fontSize: size, fontWeight: 800, lineHeight: 1.08, letterSpacing: -2 }, opts.title),
       h('div', { display: 'flex', justifyContent: 'space-between', fontSize: 28, color: c.muted }, [
-        h('div', { display: 'flex' }, opts.site),
+        h('div', { display: 'flex', alignItems: 'center', gap: 16 }, [
+          ...(opts.logo ? [img(opts.logo, { width: 64, height: 64 })] : []),
+          h('div', { display: 'flex' }, opts.site),
+        ]),
         h('div', { display: 'flex', width: 120, height: 10, background: c.accent, marginTop: 14 }),
       ]),
     ],

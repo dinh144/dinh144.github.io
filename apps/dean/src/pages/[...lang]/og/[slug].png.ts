@@ -1,3 +1,5 @@
+import { deanStill } from '@blog/core/brand/logo';
+import { coverSvg } from '@blog/core/cover';
 import { t, type Locale } from '@blog/core/i18n';
 import { renderOg } from '@blog/core/og';
 import type { Post } from '@blog/core/posts';
@@ -17,6 +19,9 @@ export async function GET(context: APIContext) {
     kicker: t(locale, `type.${post.data.type}`),
     site: `${SITE.origin.replace('https://', '')}`,
     colors: COLORS,
+    // the post's contour map, all grey and light so the title stays readable on top (red summits crossed titles)
+    art: coverSvg(post.slug, { ink: '#a9a9a8', accent: '#b5b5b4' }),
+    logo: deanStill('idle', 64),
   });
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 }

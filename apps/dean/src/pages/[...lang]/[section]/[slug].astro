@@ -34,6 +34,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const other = otherLocale(locale);
 const hasOther = post.available.includes(other);
 const lang = post.contentLocale;
+const cover = paths.cover(post);
 ---
 
 <Layout
@@ -81,6 +82,17 @@ const lang = post.contentLocale;
         )}
       </p>
     </header>
+    {cover && (
+      <img
+        class="article-cover"
+        src={cover}
+        alt={data.coverAlt ?? ''}
+        width="1200"
+        height="630"
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
 
     <div class="article-grid">
       <div class="prose" lang={lang}>

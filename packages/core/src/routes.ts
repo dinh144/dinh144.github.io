@@ -27,6 +27,13 @@ export const paths = {
   search: (locale: Locale) => href(locale, '/search/'),
   rss: (locale: Locale) => href(locale, '/rss.xml'),
   og: (locale: Locale, slug: string) => href(locale, `/og/${slug}.png`),
+  /** Cover image: the post's own `cover`, else the generated contour map for articles; notes and links have none. */
+  cover: (post: Pick<Post, 'slug' | 'data'>): string | undefined =>
+    post.data.cover
+      ? paths.media(post.data.cover)
+      : post.data.type === 'article'
+        ? `${BASE}/covers/${post.slug}.svg`
+        : undefined,
   /** Root-level media uploaded through the CMS (served at /media from apps/dean/public). */
   media: (file: string) => (file.startsWith('http') ? file : `/media/${file.replace(/^\/?media\//, '')}`),
 };
@@ -46,6 +53,13 @@ export function switchLocale(pathname: string, to: Locale): string {
 }
 
 /* ---------- getStaticPaths helpers (keep theme pages thin) ---------- */
+
+/** One generated cover per article slug (covers do not depend on the locale). */
+export async function coverPaths() {
+  const posts = (await Promise.all(LOCALES.map(getPosts))).flat();
+  const slugs = new Set(posts.filter((p) => p.data.type === 'article' && !p.data.cover).map((p) => p.slug));
+  return [...slugs].map((slug) => ({ params: { slug } }));
+}
 
 export function localePaths() {
   return LOCALES.map((locale) => ({ params: { lang: langParam(locale) }, props: { locale } }));
