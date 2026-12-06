@@ -24,3 +24,4 @@ dist/
 # lab working files
 .theme-scope
 **/.verify/
+apps/dean/public/remark-link-card-plus/
