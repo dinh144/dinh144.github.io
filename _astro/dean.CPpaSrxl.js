@@ -1,0 +1,1 @@
+var e=1,t=`dean`,n=`Dean`,r={path:`M20 80C12 80 8 74 8 67.5C8 61 12 56.5 18 55.5C17 42 26 31 38 31C42.5 31 46.5 32.5 49.5 35C53 29.5 59 26.5 65 27.5C74 29 79.5 37.5 78 46.5C85 48 90 54.5 90 62.5C90 72 83 80 73.5 80Z`},i={x:50,y:60,spacing:18,scale:1.15},a={version:1,id:t,name:n,body:r,eyes:i};export{r as body,a as default,i as eyes,t as id,n as name,e as version};
